@@ -26,6 +26,12 @@ const RED = { name: "Crimson", hex: "#c30023" };
 const GREY = { name: "Washed grey", hex: "#4a4a4a" };
 const TEE_SIZES = ["S", "M", "L", "XL", "XXL"];
 
+export const singleCategories: { category: Product["category"]; label: string }[] = [
+  { category: "hoodie", label: "Hoodies" },
+  { category: "tee", label: "T-shirts" },
+  { category: "cap", label: "Caps" },
+];
+
 export const products: Product[] = [
   { id: "ny-soul-club", name: "New York Soul Club Tee", price: 25, images: [nysc], colors: [BLACK, WHITE], sizes: TEE_SIZES, category: "tee", type: "single", inStock: true, badge: "New" },
   { id: "extraordinary-cap", name: "Extraordinary Cap", price: 15, images: [cap], colors: [BLACK, RED], sizes: ["One size"], category: "cap", type: "single", inStock: true },
