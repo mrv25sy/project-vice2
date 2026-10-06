@@ -1,8 +1,8 @@
-import red from "@/assets/vice-red.png.asset.json";
-import white from "@/assets/vice-white.png.asset.json";
+import red from "@/assets/vice-logo-red.png.asset.json";
+import white from "@/assets/vice-logo-white.png.asset.json";
 import { cn } from "@/lib/utils";
 
-/** Renders the provided logo file, cropped to the mark; dark backdrop blends away. */
+/** Uses the supplied logo silhouettes with transparent backgrounds. */
 export function Logo({ variant = "white", className }: { variant?: "white" | "red"; className?: string }) {
   return (
     <span className={cn("logo-mark", className)} aria-label="Vice" role="img">
