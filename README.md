@@ -1,12 +1,12 @@
-# Project Vice2
+# Pixel Perfect Snapshot
 
-create a project vice2
+Implement exactly the screenshot and nothing else
 
 This project was built with [Lovable](https://lovable.dev).
 
 ## Build with Lovable
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/9be56473-11da-484e-8d7f-b8927a4e0d38).
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/82ce3465-9f99-47aa-aa86-d8a40030f75f).
 
 - **Ship faster**: describe what you want to build and Lovable handles the code.
 - **Stay in sync**: every change made in Lovable is committed straight to this repository.
