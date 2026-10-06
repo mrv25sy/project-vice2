@@ -4,7 +4,6 @@ import { Logo } from "./Logo";
 export const NAV_LINKS = [
   { label: "Drops", href: "#drops" },
   { label: "Singles", href: "#singles" },
-  { label: "Custom Work", href: "#custom" },
   { label: "Our Story", href: "#story" },
 ];
 

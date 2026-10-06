@@ -3,11 +3,11 @@ import { Background } from "@/components/site/Background";
 import { AnnouncementBar } from "@/components/site/AnnouncementBar";
 import { Navbar } from "@/components/site/Navbar";
 import { Hero } from "@/components/site/Hero";
-import { DropsSection, SinglesSection, BundlesSection, CustomWorkSection, StorySection, CommunitySection } from "@/components/site/Sections";
+import { DropsSection, SinglesSection, BundlesSection, StorySection, CommunitySection } from "@/components/site/Sections";
 import { Footer } from "@/components/site/Footer";
 
 const title = "Vice — Street calls, we answer";
-const description = "Vice is a Syrian streetwear brand. Drops, singles and custom work, shipping to all Syrian governorates.";
+const description = "Vice is a Syrian streetwear brand. Drops, singles and bundles, shipping to all Syrian governorates.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -35,7 +35,6 @@ function Index() {
           <DropsSection />
           <SinglesSection />
           <BundlesSection />
-          <CustomWorkSection />
           <StorySection />
           <CommunitySection />
         </main>

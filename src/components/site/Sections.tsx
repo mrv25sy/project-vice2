@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CURRENCY, DROP_ACTIVE, INSTAGRAM_URL, WHATSAPP_CHANNEL_URL } from "@/config";
-import { activeDrop, bundles, customWork, getProduct, products, type Product } from "@/data/products";
+import { activeDrop, bundles, getProduct, products, type Product } from "@/data/products";
 
 const price = (n: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: CURRENCY, maximumFractionDigits: 0 }).format(n);
 
@@ -121,22 +121,6 @@ export function BundlesSection() {
   );
 }
 
-export function CustomWorkSection() {
-  return (
-    <section id="custom" className={wrap}>
-      <FadeUp>
-        <SectionHead title="Custom Work" sub="Made for our people." />
-        <div className="columns-2 gap-3 md:columns-3 md:gap-5">
-          {customWork.map((img, i) => (
-            <div key={i} className="mb-3 overflow-hidden break-inside-avoid border border-border md:mb-5">
-              <img src={img.src} alt={img.alt} loading="lazy" width={768} height={960} className={`w-full object-cover transition-transform duration-700 hover:scale-105 ${i % 3 === 1 ? "aspect-square" : "aspect-[4/5]"}`} />
-            </div>
-          ))}
-        </div>
-      </FadeUp>
-    </section>
-  );
-}
 
 export function StorySection() {
   return (
@@ -157,7 +141,7 @@ export function CommunitySection() {
       <FadeUp>
         <div className="glass border border-border p-8 text-center md:p-16">
           <h2 className="font-display text-3xl font-semibold uppercase tracking-tight md:text-5xl">Join the community</h2>
-          <p className="mx-auto mt-3 max-w-md text-sm text-muted-foreground">First to know about drops, restocks and custom work.</p>
+          <p className="mx-auto mt-3 max-w-md text-sm text-muted-foreground">First to know about drops, restocks and new singles.</p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
             <a href={WHATSAPP_CHANNEL_URL} target="_blank" rel="noopener noreferrer" className="btn btn-primary">WhatsApp Channel</a>
             <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">@vicestoree</a>
