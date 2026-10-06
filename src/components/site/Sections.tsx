@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CURRENCY, DROP_ACTIVE, INSTAGRAM_URL, WHATSAPP_CHANNEL_URL } from "@/config";
-import { activeDrop, bundles, getProduct, products, type Product } from "@/data/products";
+import { activeDrop, bundles, getProduct, products, singleCategories, type Product } from "@/data/products";
 
 const price = (n: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: CURRENCY, maximumFractionDigits: 0 }).format(n);
 
@@ -83,8 +83,25 @@ export function SinglesSection() {
   return (
     <section id="singles" className={wrap}>
       <FadeUp>
-        <SectionHead eyebrow="Everyday" title="Singles" sub="Tees, caps and pieces for every day." link="#singles" />
-        <div className={grid}>{items.map((p) => <ProductCard key={p.id} p={p} />)}</div>
+        <SectionHead eyebrow="Everyday" title="Singles" sub="Hoodies, T-shirts and caps for every day." />
+        <div className="space-y-12">
+          {singleCategories.map(({ category, label }) => {
+            const categoryItems = items.filter((p) => p.category === category);
+            return (
+              <div key={category}>
+                <div className="mb-5 flex items-center gap-4 border-b border-border pb-4">
+                  <h3 className="font-display text-2xl font-semibold uppercase">{label}</h3>
+                  <span className="text-xs text-muted-foreground">{categoryItems.length} {categoryItems.length === 1 ? "piece" : "pieces"}</span>
+                </div>
+                {categoryItems.length > 0 ? (
+                  <div className={grid}>{categoryItems.map((p) => <ProductCard key={p.id} p={p} />)}</div>
+                ) : (
+                  <p className="py-6 text-sm text-muted-foreground">No hoodies available right now.</p>
+                )}
+              </div>
+            );
+          })}
+        </div>
       </FadeUp>
     </section>
   );
