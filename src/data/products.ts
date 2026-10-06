@@ -39,7 +39,7 @@ export const products: Product[] = [
 ];
 
 export const drops = [
-  { name: "Night Shift", tagline: "Limited run. When it's gone, it's gone." },
+  { name: "Night Shift", tagline: "Made for the hours after midnight." },
 ];
 export const activeDrop = drops[0];
 
@@ -50,14 +50,5 @@ export const bundles: Bundle[] = [
   { id: "full-fit", name: "The Full Rotation", productIds: ["ny-soul-club", "last-dance-tee", "extraordinary-cap"], price: 58 },
 ];
 
-// Custom work gallery — add or remove images here.
-export const customWork: { src: string; alt: string }[] = [
-  { src: lastDance, alt: "Custom basketball print tee" },
-  { src: sakura, alt: "Custom sakura back print" },
-  { src: cap, alt: "Custom embroidered cap" },
-  { src: nysc, alt: "Custom vintage club tee" },
-  { src: sakura, alt: "Custom floral print" },
-  { src: lastDance, alt: "Custom team tee" },
-];
 
 export const getProduct = (id: string) => products.find((p) => p.id === id);
