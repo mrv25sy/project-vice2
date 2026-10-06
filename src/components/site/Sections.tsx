@@ -1,0 +1,169 @@
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { CURRENCY, DROP_ACTIVE, INSTAGRAM_URL, WHATSAPP_CHANNEL_URL } from "@/config";
+import { activeDrop, bundles, customWork, getProduct, products, type Product } from "@/data/products";
+
+const price = (n: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: CURRENCY, maximumFractionDigits: 0 }).format(n);
+
+function FadeUp({ children, className = "" }: { children: ReactNode; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver((entries) => { if (entries[0]?.isIntersecting) { setShown(true); io.disconnect(); } }, { threshold: 0.12 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return <div ref={ref} className={`fade-up ${shown ? "is-in" : ""} ${className}`}>{children}</div>;
+}
+
+function SectionHead({ eyebrow, title, link, sub }: { eyebrow?: string; title: string; link?: string; sub?: string }) {
+  return (
+    <div className="mb-8 flex items-end justify-between gap-4">
+      <div>
+        {eyebrow && <p className="nav-link mb-2 text-primary">{eyebrow}</p>}
+        <h2 className="font-display text-3xl font-semibold uppercase tracking-tight md:text-5xl">{title}</h2>
+        {sub && <p className="mt-2 text-sm text-muted-foreground">{sub}</p>}
+      </div>
+      {link && <a href={link} className="nav-link whitespace-nowrap hover:text-foreground">See all →</a>}
+    </div>
+  );
+}
+
+export function ProductCard({ p }: { p: Product }) {
+  const available = p.inStock && !p.comingSoon;
+  return (
+    <article className="group glass flex flex-col border border-border">
+      <div className="relative aspect-[4/5] overflow-hidden">
+        <img src={p.images[0]} alt={p.name} loading="lazy" width={768} height={960} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+        {p.badge && <span className="absolute left-3 top-3 bg-primary px-2 py-1 text-[10px] font-semibold uppercase tracking-[.2em] text-primary-foreground">{p.badge}</span>}
+        {!available && <span className="absolute right-3 top-3 border border-border bg-background/70 px-2 py-1 text-[10px] uppercase tracking-[.2em]">{p.comingSoon ? "Coming soon" : "Sold out"}</span>}
+      </div>
+      <div className="flex flex-1 flex-col gap-3 p-4">
+        <div className="flex items-start justify-between gap-2">
+          <h3 className="text-sm font-medium uppercase tracking-wide">{p.name}</h3>
+          <span className="text-sm text-muted-foreground">{price(p.price)}</span>
+        </div>
+        <div className="flex gap-1.5">
+          {p.colors.map((c) => <span key={c.name} title={c.name} className="h-3.5 w-3.5 rounded-full border border-border" style={{ background: c.hex }} />)}
+        </div>
+        <div className="mt-auto">
+          {available ? (
+            <button type="button" className="btn btn-ghost h-10 w-full">Add to cart</button>
+          ) : (
+            <>
+              <a href={WHATSAPP_CHANNEL_URL} target="_blank" rel="noopener noreferrer" className="btn btn-primary h-10 w-full">Notify me</a>
+              <p className="mt-2 text-center text-[10px] text-muted-foreground">Follow the channel and turn on notifications.</p>
+            </>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+const wrap = "mx-auto max-w-7xl px-5 py-20 md:py-28";
+const grid = "grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-4";
+
+export function DropsSection() {
+  const items = products.filter((p) => p.type === "drop" && p.dropName === activeDrop?.name).slice(0, 4);
+  if (!DROP_ACTIVE || !activeDrop || items.length === 0) return null;
+  return (
+    <section id="drops" className={wrap}>
+      <FadeUp>
+        <SectionHead eyebrow="Current drop" title={activeDrop.name} sub={activeDrop.tagline} link="#drops" />
+        <div className={grid}>{items.map((p) => <ProductCard key={p.id} p={p} />)}</div>
+      </FadeUp>
+    </section>
+  );
+}
+
+export function SinglesSection() {
+  const items = products.filter((p) => p.type === "single");
+  return (
+    <section id="singles" className={wrap}>
+      <FadeUp>
+        <SectionHead eyebrow="Everyday" title="Singles" sub="Tees, caps and pieces for every day." link="#singles" />
+        <div className={grid}>{items.map((p) => <ProductCard key={p.id} p={p} />)}</div>
+      </FadeUp>
+    </section>
+  );
+}
+
+export function BundlesSection() {
+  return (
+    <section id="fit" className={wrap}>
+      <FadeUp>
+        <SectionHead eyebrow="Bundles" title="Get the Fit" sub="Pieces that go together, for less." />
+        <div className="grid gap-5 md:grid-cols-3">
+          {bundles.map((b) => {
+            const items = b.productIds.map(getProduct).filter(Boolean) as Product[];
+            const full = items.reduce((s, p) => s + p.price, 0);
+            return (
+              <article key={b.id} className="glass flex flex-col border border-border p-4">
+                <div className="grid grid-cols-3 gap-2">
+                  {items.map((p) => <img key={p.id} src={p.images[0]} alt={p.name} loading="lazy" width={768} height={960} className="aspect-[4/5] w-full object-cover" />)}
+                </div>
+                <h3 className="mt-4 font-display text-lg font-semibold uppercase">{b.name}</h3>
+                <p className="mt-1 text-xs text-muted-foreground">{items.map((p) => p.name).join(" + ")}</p>
+                <div className="mt-4 flex items-baseline gap-3">
+                  <span className="text-xl font-semibold">{price(b.price)}</span>
+                  <span className="text-sm text-muted-foreground line-through">{price(full)}</span>
+                  <span className="ml-auto text-xs font-semibold uppercase tracking-widest text-primary">Save {price(full - b.price)}</span>
+                </div>
+                <button type="button" className="btn btn-primary mt-4 w-full">Add bundle to cart</button>
+              </article>
+            );
+          })}
+        </div>
+      </FadeUp>
+    </section>
+  );
+}
+
+export function CustomWorkSection() {
+  return (
+    <section id="custom" className={wrap}>
+      <FadeUp>
+        <SectionHead title="Custom Work" sub="Made for our people." />
+        <div className="columns-2 gap-3 md:columns-3 md:gap-5">
+          {customWork.map((img, i) => (
+            <div key={i} className="mb-3 overflow-hidden break-inside-avoid border border-border md:mb-5">
+              <img src={img.src} alt={img.alt} loading="lazy" width={768} height={960} className={`w-full object-cover transition-transform duration-700 hover:scale-105 ${i % 3 === 1 ? "aspect-square" : "aspect-[4/5]"}`} />
+            </div>
+          ))}
+        </div>
+      </FadeUp>
+    </section>
+  );
+}
+
+export function StorySection() {
+  return (
+    <section id="story" className={wrap}>
+      <FadeUp>
+        <p className="nav-link mb-6 text-primary">Our Story</p>
+        <p className="max-w-5xl font-display text-3xl font-semibold uppercase leading-[1.1] tracking-tight md:text-6xl">
+          Born on Syrian streets. <span className="text-muted-foreground">Made for the ones who move different.</span> Every piece is a statement — small runs, real people, no noise.
+        </p>
+      </FadeUp>
+    </section>
+  );
+}
+
+export function CommunitySection() {
+  return (
+    <section id="community" className={wrap}>
+      <FadeUp>
+        <div className="glass border border-border p-8 text-center md:p-16">
+          <h2 className="font-display text-3xl font-semibold uppercase tracking-tight md:text-5xl">Join the community</h2>
+          <p className="mx-auto mt-3 max-w-md text-sm text-muted-foreground">First to know about drops, restocks and custom work.</p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
+            <a href={WHATSAPP_CHANNEL_URL} target="_blank" rel="noopener noreferrer" className="btn btn-primary">WhatsApp Channel</a>
+            <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">@vicestoree</a>
+          </div>
+        </div>
+      </FadeUp>
+    </section>
+  );
+}
