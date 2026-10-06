@@ -3,6 +3,7 @@ import { Background } from "@/components/site/Background";
 import { AnnouncementBar } from "@/components/site/AnnouncementBar";
 import { Navbar } from "@/components/site/Navbar";
 import { Hero } from "@/components/site/Hero";
+import { DropsSection, SinglesSection, BundlesSection, CustomWorkSection, StorySection, CommunitySection } from "@/components/site/Sections";
 import { Footer } from "@/components/site/Footer";
 
 const title = "Vice — Street calls, we answer";
@@ -29,7 +30,15 @@ function Index() {
       <div className="relative z-10">
         <AnnouncementBar />
         <Navbar />
-        <main><Hero /></main>
+        <main>
+          <Hero />
+          <DropsSection />
+          <SinglesSection />
+          <BundlesSection />
+          <CustomWorkSection />
+          <StorySection />
+          <CommunitySection />
+        </main>
         <Footer />
       </div>
     </>
