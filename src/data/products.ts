@@ -3,6 +3,8 @@ import nysc from "@/assets/p-nysc.jpg";
 import cap from "@/assets/p-cap.jpg";
 import sakura from "@/assets/p-sakura.jpg";
 import lastDance from "@/assets/p-lastdance.jpg";
+import hoodieMidnight from "@/assets/p-hoodie-midnight.jpg";
+import hoodieScript from "@/assets/p-hoodie-script.jpg";
 
 export type Color = { name: string; hex: string };
 export type Product = {
@@ -25,6 +27,7 @@ const WHITE = { name: "White", hex: "#f2f2f2" };
 const RED = { name: "Crimson", hex: "#c30023" };
 const GREY = { name: "Washed grey", hex: "#4a4a4a" };
 const TEE_SIZES = ["S", "M", "L", "XL", "XXL"];
+const HOODIE_SIZES = ["S", "M", "L", "XL", "XXL"];
 
 export const singleCategories: { category: Product["category"]; label: string }[] = [
   { category: "hoodie", label: "Hoodies" },
@@ -37,6 +40,8 @@ export const products: Product[] = [
   { id: "extraordinary-cap", name: "Extraordinary Cap", price: 15, images: [cap], colors: [BLACK, RED], sizes: ["One size"], category: "cap", type: "single", inStock: true },
   { id: "sakura-tee", name: "Sakura Tee", price: 27, images: [sakura], colors: [WHITE, BLACK], sizes: TEE_SIZES, category: "tee", type: "single", inStock: false },
   { id: "last-dance-tee", name: "The Last Dance Tee", price: 28, images: [lastDance], colors: [GREY, BLACK], sizes: TEE_SIZES, category: "tee", type: "single", inStock: true },
+  { id: "after-midnight-hoodie", name: "After Midnight Hoodie", price: 45, images: [hoodieMidnight], colors: [BLACK, GREY], sizes: HOODIE_SIZES, category: "hoodie", type: "single", inStock: true, badge: "New" },
+  { id: "vice-script-hoodie", name: "Vice Script Hoodie", price: 48, images: [hoodieScript], colors: [GREY, BLACK], sizes: HOODIE_SIZES, category: "hoodie", type: "single", inStock: true },
   // Drop pieces
   { id: "d-soul-night", name: "Soul Night Tee", price: 30, images: [nysc], colors: [BLACK], sizes: TEE_SIZES, category: "tee", type: "drop", dropName: "Night Shift", inStock: true, badge: "Drop" },
   { id: "d-crimson-cap", name: "Crimson Script Cap", price: 18, images: [cap], colors: [BLACK, RED], sizes: ["One size"], category: "cap", type: "drop", dropName: "Night Shift", inStock: true, badge: "Drop" },

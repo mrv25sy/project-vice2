@@ -96,7 +96,7 @@ export function SinglesSection() {
                 {categoryItems.length > 0 ? (
                   <div className={grid}>{categoryItems.map((p) => <ProductCard key={p.id} p={p} />)}</div>
                 ) : (
-                  <p className="py-6 text-sm text-muted-foreground">No hoodies available right now.</p>
+                  <p className="py-6 text-sm text-muted-foreground">No {label.toLowerCase()} available right now.</p>
                 )}
               </div>
             );
