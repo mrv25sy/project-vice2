@@ -17,7 +17,7 @@ export function Navbar({ cartCount = 0 }: { cartCount?: number }) {
         <Link to="/" aria-label="Vice home"><Logo className="h-10 w-10" /></Link>
         <ul className="hidden gap-10 md:flex">
           {NAV_LINKS.map((l) => (
-            <li key={l.label}><Link to={l.to} search={l.search as never} hash={l.hash} className="nav-link">{l.label}</Link></li>
+            <li key={l.label}><Link to={l.to} {...({ search: l.search, hash: l.hash } as never)} className="nav-link">{l.label}</Link></li>
           ))}
         </ul>
         <div className="flex items-center gap-2">
@@ -36,7 +36,7 @@ export function Navbar({ cartCount = 0 }: { cartCount?: number }) {
         <ul className="flex flex-col gap-1 border-t border-border px-5 py-6 md:hidden">
           {NAV_LINKS.map((l) => (
             <li key={l.label}>
-              <Link to={l.to} search={l.search as never} hash={l.hash} onClick={() => setOpen(false)} className="block py-3 font-display text-lg font-semibold uppercase tracking-wider">{l.label}</Link>
+              <Link to={l.to} {...({ search: l.search, hash: l.hash } as never)} onClick={() => setOpen(false)} className="block py-3 font-display text-lg font-semibold uppercase tracking-wider">{l.label}</Link>
             </li>
           ))}
         </ul>
