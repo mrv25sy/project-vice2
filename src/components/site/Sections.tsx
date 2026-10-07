@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CURRENCY, DROP_ACTIVE, INSTAGRAM_URL, WHATSAPP_CHANNEL_URL } from "@/config";
 import { activeDrop, bundles, getProduct, products, singleCategories, type Product } from "@/data/products";
@@ -17,7 +18,7 @@ function FadeUp({ children, className = "" }: { children: ReactNode; className?:
   return <div ref={ref} className={`fade-up ${shown ? "is-in" : ""} ${className}`}>{children}</div>;
 }
 
-function SectionHead({ eyebrow, title, link, sub }: { eyebrow?: string; title: string; link?: string; sub?: string }) {
+function SectionHead({ eyebrow, title, link, sub }: { eyebrow?: string; title: string; link?: "drops" | "singles"; sub?: string }) {
   return (
     <div className="mb-8 flex items-end justify-between gap-4">
       <div>
@@ -25,7 +26,7 @@ function SectionHead({ eyebrow, title, link, sub }: { eyebrow?: string; title: s
         <h2 className="font-display text-3xl font-semibold uppercase tracking-tight md:text-5xl">{title}</h2>
         {sub && <p className="mt-2 text-sm text-muted-foreground">{sub}</p>}
       </div>
-      {link && <a href={link} className="nav-link whitespace-nowrap hover:text-foreground">See all →</a>}
+      {link && <Link to="/shop" search={{ filter: link }} className="nav-link whitespace-nowrap hover:text-foreground">See all →</Link>}
     </div>
   );
 }
@@ -34,14 +35,14 @@ export function ProductCard({ p }: { p: Product }) {
   const available = p.inStock && !p.comingSoon;
   return (
     <article className="group glass flex flex-col border border-border">
-      <div className="relative aspect-[4/5] overflow-hidden">
+      <Link to="/product/$id" params={{ id: p.id }} className="relative block aspect-[4/5] overflow-hidden">
         <img src={p.images[0]} alt={p.name} loading="lazy" width={768} height={960} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
         {p.badge && <span className="absolute left-3 top-3 bg-primary px-2 py-1 text-[10px] font-semibold uppercase tracking-[.2em] text-primary-foreground">{p.badge}</span>}
         {!available && <span className="absolute right-3 top-3 border border-border bg-background/70 px-2 py-1 text-[10px] uppercase tracking-[.2em]">{p.comingSoon ? "Coming soon" : "Sold out"}</span>}
-      </div>
+      </Link>
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="text-sm font-medium uppercase tracking-wide">{p.name}</h3>
+          <h3 className="text-sm font-medium uppercase tracking-wide"><Link to="/product/$id" params={{ id: p.id }} className="hover:text-primary">{p.name}</Link></h3>
           <span className="text-sm text-muted-foreground">{price(p.price)}</span>
         </div>
         <div className="flex gap-1.5">
@@ -71,7 +72,7 @@ export function DropsSection() {
   return (
     <section id="drops" className={wrap}>
       <FadeUp>
-        <SectionHead eyebrow="Current drop" title={activeDrop.name} sub={activeDrop.tagline} link="#drops" />
+        <SectionHead eyebrow="Current drop" title={activeDrop.name} sub={activeDrop.tagline} link="drops" />
         <div className={grid}>{items.map((p) => <ProductCard key={p.id} p={p} />)}</div>
       </FadeUp>
     </section>
@@ -83,7 +84,7 @@ export function SinglesSection() {
   return (
     <section id="singles" className={wrap}>
       <FadeUp>
-        <SectionHead eyebrow="Everyday" title="Singles" sub="Hoodies, T-shirts and caps for every day." />
+        <SectionHead eyebrow="Everyday" title="Singles" sub="Hoodies, T-shirts and caps for every day." link="singles" />
         <div className="space-y-12">
           {singleCategories.map(({ category, label }) => {
             const categoryItems = items.filter((p) => p.category === category);

@@ -1,10 +1,12 @@
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { Logo } from "./Logo";
 
-export const NAV_LINKS = [
-  { label: "Drops", href: "#drops" },
-  { label: "Singles", href: "#singles" },
-  { label: "Our Story", href: "#story" },
+type NavItem = { label: string; to: "/shop" | "/"; search?: { filter: string }; hash?: string };
+export const NAV_LINKS: NavItem[] = [
+  { label: "Drops", to: "/shop", search: { filter: "drops" } },
+  { label: "Singles", to: "/shop", search: { filter: "singles" } },
+  { label: "Our Story", to: "/", hash: "story" },
 ];
 
 export function Navbar({ cartCount = 0 }: { cartCount?: number }) {
@@ -12,10 +14,10 @@ export function Navbar({ cartCount = 0 }: { cartCount?: number }) {
   return (
     <header className="glass sticky top-0 z-40 border-b border-border">
       <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 md:px-8">
-        <a href="#top" aria-label="Vice home"><Logo className="h-10 w-10" /></a>
+        <Link to="/" aria-label="Vice home"><Logo className="h-10 w-10" /></Link>
         <ul className="hidden gap-10 md:flex">
           {NAV_LINKS.map((l) => (
-            <li key={l.href}><a href={l.href} className="nav-link">{l.label}</a></li>
+            <li key={l.label}><Link to={l.to} search={l.search as never} hash={l.hash} className="nav-link">{l.label}</Link></li>
           ))}
         </ul>
         <div className="flex items-center gap-2">
@@ -33,8 +35,8 @@ export function Navbar({ cartCount = 0 }: { cartCount?: number }) {
       {open && (
         <ul className="flex flex-col gap-1 border-t border-border px-5 py-6 md:hidden">
           {NAV_LINKS.map((l) => (
-            <li key={l.href}>
-              <a href={l.href} onClick={() => setOpen(false)} className="block py-3 font-display text-lg font-semibold uppercase tracking-wider">{l.label}</a>
+            <li key={l.label}>
+              <Link to={l.to} search={l.search as never} hash={l.hash} onClick={() => setOpen(false)} className="block py-3 font-display text-lg font-semibold uppercase tracking-wider">{l.label}</Link>
             </li>
           ))}
         </ul>
