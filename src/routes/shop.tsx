@@ -44,7 +44,7 @@ export const Route = createFileRoute("/shop")({
 function ShopPage() {
   const { filter, sort } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const active = FILTERS.find((f) => f.id === filter) ?? FILTERS[0];
+  const active = FILTERS.find((f) => f.id === filter) ?? FILTERS[0]!;
   const items = products
     .map((p, i) => ({ p, i }))
     .filter(({ p }) => active.test(p))
