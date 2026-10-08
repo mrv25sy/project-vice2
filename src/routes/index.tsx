@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Hero } from "@/components/site/Hero";
-import { DropsSection, SinglesSection, BundlesSection, StorySection, CommunitySection } from "@/components/site/Sections";
+import { DropsSection, SinglesSection, BundlesSection, CommunitySection } from "@/components/site/Sections";
 
 const title = "Vice — Street calls, we answer";
 const description = "Vice is a Syrian streetwear brand. Drops, singles and bundles, shipping to all Syrian governorates.";
@@ -26,7 +26,6 @@ function Index() {
       <DropsSection />
       <SinglesSection />
       <BundlesSection />
-      <StorySection />
       <CommunitySection />
     </>
   );

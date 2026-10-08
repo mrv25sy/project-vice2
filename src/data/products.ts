@@ -16,10 +16,10 @@ export type Product = {
   sizes: string[];
   category: "tee" | "cap" | "hoodie" | "accessory";
   type: "single" | "drop";
-  dropName?: string;
+  dropName?: string | undefined;
   inStock: boolean;
   comingSoon?: boolean;
-  badge?: string;
+  badge?: string | undefined;
 };
 
 const BLACK = { name: "Black", hex: "#0d0d0d" };
@@ -45,7 +45,7 @@ export const products: Product[] = [
   // Drop pieces
   { id: "d-soul-night", name: "Soul Night Tee", price: 30, images: [nysc], colors: [BLACK], sizes: TEE_SIZES, category: "tee", type: "drop", dropName: "Night Shift", inStock: true, badge: "Drop" },
   { id: "d-crimson-cap", name: "Crimson Script Cap", price: 18, images: [cap], colors: [BLACK, RED], sizes: ["One size"], category: "cap", type: "drop", dropName: "Night Shift", inStock: true, badge: "Drop" },
-  { id: "d-bloom", name: "Bloom Back Tee", price: 32, images: [sakura], colors: [WHITE], sizes: TEE_SIZES, category: "tee", type: "drop", dropName: "Night Shift", inStock: false, comingSoon: true, badge: "Soon" },
+  { id: "d-bloom", name: "Bloom Back Tee", price: 32, images: [sakura], colors: [WHITE], sizes: TEE_SIZES, category: "tee", type: "drop", dropName: "Night Shift", inStock: false, comingSoon: true },
   { id: "d-23", name: "Twenty Three Tee", price: 32, images: [lastDance], colors: [GREY], sizes: TEE_SIZES, category: "tee", type: "drop", dropName: "Night Shift", inStock: true, badge: "Drop" },
 ];
 
@@ -63,3 +63,43 @@ export const bundles: Bundle[] = [
 
 
 export const getProduct = (id: string) => products.find((p) => p.id === id);
+
+// ---- Live catalog: products & bundles are managed from /admin and loaded from the database.
+// The arrays above are the offline fallback; they're replaced in place once the database answers.
+import { useSyncExternalStore } from "react";
+import { supabase } from "@/integrations/supabase/client";
+
+export const ASSET_IMAGES: Record<string, string> = {
+  nysc, cap, sakura, lastdance: lastDance, "hoodie-midnight": hoodieMidnight, "hoodie-script": hoodieScript,
+};
+export const resolveImage = (s: string) => (s.startsWith("asset:") ? ASSET_IMAGES[s.slice(6)] ?? "" : s);
+
+let version = 0;
+let loading: Promise<void> | null = null;
+const subs = new Set<() => void>();
+
+export function loadCatalog(force = false): Promise<void> {
+  if (loading && !force) return loading;
+  loading = (async () => {
+    const [pr, br] = await Promise.all([
+      supabase.from("products").select("*").order("sort").order("created_at"),
+      supabase.from("bundles").select("*").order("sort").order("created_at"),
+    ]);
+    if (pr.error || br.error || !pr.data) return;
+    products.splice(0, products.length, ...pr.data.map((r) => ({
+      id: r.id, name: r.name, price: Number(r.price),
+      images: (r.images ?? []).map(resolveImage).filter(Boolean),
+      colors: (r.colors as Color[]) ?? [], sizes: r.sizes ?? [],
+      category: r.category as Product["category"], type: r.type as Product["type"],
+      dropName: r.drop_name ?? undefined, inStock: r.in_stock, comingSoon: r.coming_soon, badge: r.badge ?? undefined,
+    })));
+    bundles.splice(0, bundles.length, ...(br.data ?? []).map((b) => ({ id: b.id, name: b.name, productIds: b.product_ids ?? [], price: Number(b.price) })));
+    version++;
+    subs.forEach((f) => f());
+  })().catch(() => {});
+  return loading;
+}
+
+export function useCatalogVersion() {
+  return useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, () => version, () => 0);
+}

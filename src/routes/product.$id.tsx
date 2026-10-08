@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { CURRENCY, WHATSAPP_CHANNEL_URL } from "@/config";
+import { CURRENCY, INSTAGRAM_URL, ORDERING_ENABLED, WHATSAPP_CHANNEL_URL } from "@/config";
+import { cart } from "@/lib/cart";
 import { getProduct, products } from "@/data/products";
 import { ProductCard } from "@/components/site/Sections";
 import { NotFoundView } from "@/components/site/NotFoundView";
@@ -54,6 +55,7 @@ function ProductView() {
   const [size, setSize] = useState(p.sizes.length === 1 ? p.sizes[0] : "");
   const [qty, setQty] = useState(1);
   const [guide, setGuide] = useState(false);
+  const [sizeErr, setSizeErr] = useState(false);
   const available = p.inStock && !p.comingSoon;
   const related = products.filter((x) => x.id !== p.id && (x.category === p.category || x.type === p.type)).slice(0, 4);
 
@@ -63,13 +65,13 @@ function ProductView() {
       <div className="mt-6 grid gap-10 md:grid-cols-2">
         <div>
           <div className="glass relative aspect-[4/5] overflow-hidden border border-border">
-            <img src={p.images[img]} alt={p.name} width={768} height={960} className="h-full w-full object-cover" />
-            {!available && <span className="absolute right-3 top-3 border border-border bg-background/70 px-2 py-1 text-[10px] uppercase tracking-[.2em]">{p.comingSoon ? "Coming soon" : "Sold out"}</span>}
+            <img src={p.images[img]} alt={p.name} width={768} height={960} className={`h-full w-full object-cover ${available ? "" : "scale-110 blur-[10px]"}`} />
+            {!available && <span className="absolute right-3 top-3 bg-primary px-2 py-1 text-[10px] font-semibold uppercase tracking-[.2em] text-primary-foreground">Soon</span>}
           </div>
           <div className="mt-3 flex gap-3">
             {p.images.map((src, i) => (
               <button key={i} onClick={() => setImg(i)} aria-label={`Image ${i + 1}`} className={`h-20 w-16 overflow-hidden border ${i === img ? "border-primary" : "border-border"}`}>
-                <img src={src} alt="" className="h-full w-full object-cover" />
+                <img src={src} alt="" className={`h-full w-full object-cover ${available ? "" : "scale-110 blur-[4px]"}`} />
               </button>
             ))}
           </div>
@@ -113,13 +115,18 @@ function ProductView() {
           </div>
 
           {available ? (
-            <button type="button" className="btn btn-primary w-full">Add to cart</button>
+            ORDERING_ENABLED ? (
+              <div>
+                <button type="button" onClick={() => { if (!size) { setSizeErr(true); return; } cart.addProduct(p, { color, size, qty }); }} className="btn btn-primary w-full">Add to cart</button>
+                {sizeErr && !size && <p className="mt-2 text-xs text-primary">Choose a size first.</p>}
+              </div>
+            ) : (
+              <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="btn btn-primary w-full">Order on Instagram</a>
+            )
           ) : (
-            <div>
-              <a href={WHATSAPP_CHANNEL_URL} target="_blank" rel="noopener noreferrer" className="btn btn-primary w-full">Notify me</a>
-              <p className="mt-2 text-center text-xs text-muted-foreground">Follow the WhatsApp channel and turn on notifications.</p>
-            </div>
+            <a href={WHATSAPP_CHANNEL_URL} target="_blank" rel="noopener noreferrer" className="btn btn-primary w-full">Notify me</a>
           )}
+          {!available && <p className="mt-2 text-center text-[10px] text-muted-foreground">Follow us on the WhatsApp channel</p>}
         </div>
       </div>
 

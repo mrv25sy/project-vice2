@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { CURRENCY, DROP_ACTIVE, INSTAGRAM_URL, WHATSAPP_CHANNEL_URL } from "@/config";
+import { cart } from "@/lib/cart";
+import { CURRENCY, DROP_ACTIVE, ORDERING_ENABLED, INSTAGRAM_URL, WHATSAPP_CHANNEL_URL } from "@/config";
 import { activeDrop, bundles, getProduct, products, singleCategories, type Product } from "@/data/products";
 
 const price = (n: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: CURRENCY, maximumFractionDigits: 0 }).format(n);
@@ -36,27 +37,29 @@ export function ProductCard({ p }: { p: Product }) {
   return (
     <article className="group glass flex flex-col border border-border">
       <Link to="/product/$id" params={{ id: p.id }} className="relative block aspect-[4/5] overflow-hidden">
-        <img src={p.images[0]} alt={p.name} loading="lazy" width={768} height={960} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+        <img src={p.images[0]} alt={p.name} loading="lazy" width={768} height={960} className={`h-full w-full object-cover transition-transform duration-700 group-hover:scale-105 ${available ? "" : "scale-110 blur-[7px]"}`} />
         {p.badge && <span className="absolute left-3 top-3 bg-primary px-2 py-1 text-[10px] font-semibold uppercase tracking-[.2em] text-primary-foreground">{p.badge}</span>}
-        {!available && <span className="absolute right-3 top-3 border border-border bg-background/70 px-2 py-1 text-[10px] uppercase tracking-[.2em]">{p.comingSoon ? "Coming soon" : "Sold out"}</span>}
+        {!available && <span className="absolute right-3 top-3 bg-primary px-2 py-1 text-[10px] font-semibold uppercase tracking-[.2em] text-primary-foreground">Soon</span>}
       </Link>
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="text-sm font-medium uppercase tracking-wide"><Link to="/product/$id" params={{ id: p.id }} className="hover:text-primary">{p.name}</Link></h3>
-          <span className="text-sm text-muted-foreground">{price(p.price)}</span>
+          <h3 className="min-w-0 break-words text-sm font-medium uppercase tracking-wide"><Link to="/product/$id" params={{ id: p.id }} className="hover:text-primary">{p.name}</Link></h3>
+          <span className="shrink-0 text-sm text-muted-foreground">{price(p.price)}</span>
         </div>
         <div className="flex gap-1.5">
           {p.colors.map((c) => <span key={c.name} title={c.name} className="h-3.5 w-3.5 rounded-full border border-border" style={{ background: c.hex }} />)}
         </div>
         <div className="mt-auto">
           {available ? (
-            <button type="button" className="btn btn-ghost h-10 w-full">Add to cart</button>
+            ORDERING_ENABLED ? (
+              <button type="button" onClick={() => cart.addProduct(p)} className="btn btn-ghost h-10 w-full whitespace-nowrap px-2 tracking-[.14em]">Add to cart</button>
+            ) : (
+              <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="btn btn-ghost h-10 w-full whitespace-nowrap px-2 tracking-[.14em]">Order on Instagram</a>
+            )
           ) : (
-            <>
-              <a href={WHATSAPP_CHANNEL_URL} target="_blank" rel="noopener noreferrer" className="btn btn-primary h-10 w-full">Notify me</a>
-              <p className="mt-2 text-center text-[10px] text-muted-foreground">Follow the channel and turn on notifications.</p>
-            </>
+            <a href={WHATSAPP_CHANNEL_URL} target="_blank" rel="noopener noreferrer" className="btn btn-primary h-10 w-full whitespace-nowrap px-2 tracking-[.14em]">Notify me</a>
           )}
+          <p className="mt-2 h-3 text-center text-[10px] leading-3 text-muted-foreground">{available ? "\u00A0" : "Follow us on the WhatsApp channel"}</p>
         </div>
       </div>
     </article>
@@ -129,7 +132,13 @@ export function BundlesSection() {
                   <span className="text-sm text-muted-foreground line-through">{price(full)}</span>
                   <span className="ml-auto text-xs font-semibold uppercase tracking-widest text-primary">Save {price(full - b.price)}</span>
                 </div>
-                <button type="button" className="btn btn-primary mt-4 w-full">Add bundle to cart</button>
+                {!ORDERING_ENABLED ? (
+                  <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="btn btn-primary mt-4 w-full">Order on Instagram</a>
+                ) : items.every((p) => p.inStock && !p.comingSoon) ? (
+                  <button type="button" onClick={() => cart.addBundle(b.id)} className="btn btn-primary mt-4 w-full">Add bundle to cart</button>
+                ) : (
+                  <button type="button" disabled className="btn btn-ghost mt-4 w-full opacity-50">Sold out</button>
+                )}
               </article>
             );
           })}
@@ -139,19 +148,6 @@ export function BundlesSection() {
   );
 }
 
-
-export function StorySection() {
-  return (
-    <section id="story" className={wrap}>
-      <FadeUp>
-        <p className="nav-link mb-6 text-primary">Our Story</p>
-        <p className="max-w-5xl font-display text-3xl font-semibold uppercase leading-[1.1] tracking-tight md:text-6xl">
-          Born on Syrian streets. <span className="text-muted-foreground">Made for the ones who move different.</span> Every piece is a statement — small runs, real people, no noise.
-        </p>
-      </FadeUp>
-    </section>
-  );
-}
 
 export function CommunitySection() {
   return (

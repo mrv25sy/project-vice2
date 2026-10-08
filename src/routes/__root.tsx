@@ -15,6 +15,7 @@ import { Background } from "@/components/site/Background";
 import { AnnouncementBar } from "@/components/site/AnnouncementBar";
 import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
+import { CartDrawer } from "@/components/site/CartDrawer";
 import { NotFoundView } from "@/components/site/NotFoundView";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -117,6 +118,7 @@ function RootComponent() {
         </main>
         <Footer />
       </div>
+      <CartDrawer />
     </QueryClientProvider>
   );
 }
