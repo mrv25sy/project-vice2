@@ -1,6 +1,6 @@
 // Client-side cart store, saved in localStorage. No backend.
 import { useSyncExternalStore } from "react";
-import { bundles, getProduct, type Product } from "@/data/products";
+import { bundles, finalPrice, getProduct, type Product } from "@/data/products";
 
 export type Piece = { productId: string; color: string; size: string };
 export type CartLine = {
