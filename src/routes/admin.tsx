@@ -343,7 +343,7 @@ const STATUS_STYLE: Record<string, { cls: string; icon: string }> = {
   Declined: { cls: "bg-red-600 text-white", icon: "✕" },
 };
 function StatusBadge({ s }: { s: string }) {
-  const st = STATUS_STYLE[s] ?? STATUS_STYLE.Pending!;
+  const st = STATUS_STYLE[s] ?? STATUS_STYLE["Pending"]!;
   return <span className={`inline-flex items-center gap-1 px-2 py-1 text-[10px] font-bold uppercase tracking-widest ${st.cls}`}>{st.icon} {s}</span>;
 }
 
