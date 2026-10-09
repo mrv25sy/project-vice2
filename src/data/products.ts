@@ -14,13 +14,21 @@ export type Product = {
   images: string[];
   colors: Color[];
   sizes: string[];
-  category: "tee" | "cap" | "hoodie" | "accessory";
+  category: string;
   type: "single" | "drop";
   dropName?: string | undefined;
   inStock: boolean;
   comingSoon?: boolean;
   badge?: string | undefined;
+  description?: string | undefined;
+  details?: { label: string; value: string }[];
+  salePrice?: number | undefined;
 };
+
+/** Price the customer pays: the sale price when one is set below the regular price. */
+export const finalPrice = (p: Pick<Product, "price" | "salePrice">) =>
+  p.salePrice != null && p.salePrice < p.price ? p.salePrice : p.price;
+export const onSale = (p: Pick<Product, "price" | "salePrice">) => finalPrice(p) < p.price;
 
 const BLACK = { name: "Black", hex: "#0d0d0d" };
 const WHITE = { name: "White", hex: "#f2f2f2" };
@@ -29,7 +37,7 @@ const GREY = { name: "Washed grey", hex: "#4a4a4a" };
 const TEE_SIZES = ["S", "M", "L", "XL", "XXL"];
 const HOODIE_SIZES = ["S", "M", "L", "XL", "XXL"];
 
-export const singleCategories: { category: Product["category"]; label: string }[] = [
+export const singleCategories: { category: string; label: string }[] = [
   { category: "hoodie", label: "Hoodies" },
   { category: "tee", label: "T-shirts" },
   { category: "cap", label: "Caps" },
@@ -92,6 +100,7 @@ export function loadCatalog(force = false): Promise<void> {
       colors: (r.colors as Color[]) ?? [], sizes: r.sizes ?? [],
       category: r.category as Product["category"], type: r.type as Product["type"],
       dropName: r.drop_name ?? undefined, inStock: r.in_stock, comingSoon: r.coming_soon, badge: r.badge ?? undefined,
+      description: r.description ?? undefined, details: (r.details as { label: string; value: string }[]) ?? [], salePrice: r.sale_price == null ? undefined : Number(r.sale_price),
     })));
     bundles.splice(0, bundles.length, ...(br.data ?? []).map((b) => ({ id: b.id, name: b.name, productIds: b.product_ids ?? [], price: Number(b.price) })));
     version++;
