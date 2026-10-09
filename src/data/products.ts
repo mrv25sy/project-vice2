@@ -14,7 +14,7 @@ export type Product = {
   images: string[];
   colors: Color[];
   sizes: string[];
-  category: "tee" | "cap" | "hoodie" | "accessory";
+  category: string;
   type: "single" | "drop";
   dropName?: string | undefined;
   inStock: boolean;
@@ -37,7 +37,7 @@ const GREY = { name: "Washed grey", hex: "#4a4a4a" };
 const TEE_SIZES = ["S", "M", "L", "XL", "XXL"];
 const HOODIE_SIZES = ["S", "M", "L", "XL", "XXL"];
 
-export const singleCategories: { category: Product["category"]; label: string }[] = [
+export const singleCategories: { category: string; label: string }[] = [
   { category: "hoodie", label: "Hoodies" },
   { category: "tee", label: "T-shirts" },
   { category: "cap", label: "Caps" },
