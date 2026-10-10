@@ -1,3 +1,4 @@
+import { ORDER_STATUSES, StatusBadge } from "@/lib/order-status";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
@@ -157,6 +158,51 @@ function ProductsTab() {
   );
 }
 
+const PRESET_CATS = ["hoodie", "tee", "cap", "vest", "sweater", "jeans", "carpet", "accessory"];
+const CAT_KEY = "vice-custom-categories";
+function CategoryPicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const [custom, setCustom] = useState<string[]>([]);
+  const [adding, setAdding] = useState(false);
+  const [draft, setDraft] = useState("");
+  useEffect(() => {
+    let saved: string[] = [];
+    try { saved = JSON.parse(localStorage.getItem(CAT_KEY) || "[]"); } catch { /* ignore */ }
+    supabase.from("products").select("category").then(({ data }) => {
+      const fromDb = (data ?? []).map((r: { category: string }) => r.category).filter(Boolean);
+      setCustom([...new Set([...saved, ...fromDb])].filter((c) => !PRESET_CATS.includes(c)));
+    });
+    setCustom(saved);
+  }, []);
+  const save = (list: string[]) => { setCustom(list); localStorage.setItem(CAT_KEY, JSON.stringify(list)); };
+  const add = () => {
+    const v = draft.trim().toLowerCase();
+    if (!v) return;
+    if (!PRESET_CATS.includes(v) && !custom.includes(v)) save([...custom, v]);
+    onChange(v); setDraft(""); setAdding(false);
+  };
+  const all = [...PRESET_CATS, ...custom];
+  if (value && !all.includes(value)) all.push(value);
+  return (
+    <div><label className={label}>Category</label>
+      {adding ? (
+        <div className="flex gap-2">
+          <input autoFocus className={input} value={draft} placeholder="New category, e.g. jacket" onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }} />
+          <button type="button" onClick={add} className="btn btn-primary h-11 shrink-0">Save</button>
+          <button type="button" onClick={() => setAdding(false)} className="btn btn-ghost h-11 shrink-0">×</button>
+        </div>
+      ) : (
+        <select className={input} value={value} onChange={(e) => e.target.value === "__new" ? setAdding(true) : onChange(e.target.value)}>
+          {all.map((c) => <option key={c} value={c}>{c}</option>)}
+          <option value="__new">+ Add custom category…</option>
+        </select>
+      )}
+      {custom.includes(value) && !adding && (
+        <button type="button" onClick={() => save(custom.filter((c) => c !== value))} className="mt-1 text-[10px] text-muted-foreground underline">Remove "{value}" from saved categories</button>
+      )}
+    </div>
+  );
+}
+
 function ProductForm({ initial, onDone }: { initial: ProductRow; onDone: () => void }) {
   const isNew = !initial.id;
   const [p, setP] = useState(initial);
@@ -206,9 +252,7 @@ function ProductForm({ initial, onDone }: { initial: ProductRow; onDone: () => v
       <div className="grid gap-4 sm:grid-cols-2">
         <div><label className={label}>Name</label><input className={input} value={p.name} onChange={(e) => set("name", e.target.value)} /></div>
         <div><label className={label}>Price (USD)</label><input className={input} type="number" min={0} value={p.price} onChange={(e) => set("price", Number(e.target.value))} /></div>
-        <div><label className={label}>Category</label>
-          <input className={input} list="cats" value={p.category} onChange={(e) => set("category", e.target.value)} placeholder="hoodie, tee, cap, vest, sweater, carpet…" />
-          <datalist id="cats">{["hoodie", "tee", "cap", "vest", "sweater", "jeans", "carpet", "accessory"].map((c) => <option key={c} value={c} />)}</datalist></div>
+        <CategoryPicker value={p.category} onChange={(v) => set("category", v)} />
         <div><label className={label}>Sale price (leave empty = no sale)</label><input className={input} type="number" min={0} value={p.sale_price ?? ""} onChange={(e) => set("sale_price", e.target.value === "" ? null : Number(e.target.value))} /></div>
         <div><label className={label}>Type</label>
           <select className={input} value={p.type} onChange={(e) => set("type", e.target.value)}>
@@ -333,19 +377,7 @@ function BundlesTab() {
   );
 }
 
-const STATUSES = ["Pending", "Confirmed", "Processing", "Shipped", "Completed", "Declined"];
-const STATUS_STYLE: Record<string, { cls: string; icon: string }> = {
-  Pending: { cls: "bg-yellow-400 text-black", icon: "●" },
-  Confirmed: { cls: "bg-neutral-500 text-white", icon: "●" },
-  Processing: { cls: "bg-blue-500 text-white", icon: "⟳" },
-  Shipped: { cls: "bg-green-600 text-white", icon: "🚚" },
-  Completed: { cls: "bg-green-600 text-white", icon: "✓" },
-  Declined: { cls: "bg-red-600 text-white", icon: "✕" },
-};
-function StatusBadge({ s }: { s: string }) {
-  const st = STATUS_STYLE[s] ?? STATUS_STYLE["Pending"]!;
-  return <span className={`inline-flex items-center gap-1 px-2 py-1 text-[10px] font-bold uppercase tracking-widest ${st.cls}`}>{st.icon} {s}</span>;
-}
+const STATUSES = ORDER_STATUSES;
 
 function OrdersTab() {
   const [rows, setRows] = useState<OrderRow[]>([]);
@@ -377,14 +409,22 @@ function OrdersTab() {
     setSavedId(o.id); setTimeout(() => setSavedId(""), 2000);
     load();
   };
-  const shown = filter === "All" ? rows : rows.filter((o) => norm(o.status) === filter);
+  const removeOrder = async (o: OrderRow) => {
+    if (!confirm(`Delete order ${o.order_code} forever?`)) return;
+    const { error } = await supabase.from("orders").delete().eq("id", o.id);
+    if (error) return alert(error.message);
+    load();
+  };
+  const active = rows.filter((o) => norm(o.status) !== "Archived");
+  const archived = rows.filter((o) => norm(o.status) === "Archived");
+  const shown = filter === "Archived" ? archived : filter === "All" ? active : active.filter((o) => norm(o.status) === filter);
 
   return (
     <div>
       <div className="mb-6 flex flex-wrap items-center gap-2">
-        {["All", ...STATUSES].map((s) => (
+        {["All", ...STATUSES, "Archived"].map((s) => (
           <button key={s} onClick={() => setFilter(s)} className={`btn h-9 px-3 text-[10px] ${filter === s ? "btn-primary" : "btn-ghost"}`}>
-            {s} ({s === "All" ? rows.length : rows.filter((o) => norm(o.status) === s).length})
+            {s === "Canceled" ? "Canceled by customer" : s} ({s === "All" ? active.length : rows.filter((o) => norm(o.status) === s).length})
           </button>
         ))}
         <button onClick={load} disabled={busy} className="btn btn-primary h-9 px-3 text-[10px]">{busy ? "Refreshing…" : "↻ Refresh orders"}</button>
@@ -393,7 +433,9 @@ function OrdersTab() {
       {shown.length === 0 && <p className="text-sm text-muted-foreground">No orders yet.</p>}
       <div className="grid gap-3">
         {shown.map((o) => {
-          const items = Array.isArray(o.items) ? (o.items as { kind: string; qty: number; unitPrice: number; pieces: { name: string; size: string; color: string }[] }[]) : [];
+          const all = Array.isArray(o.items) ? (o.items as { kind: string; image?: string }[]) : [];
+          const receipt = all.find((x) => x.kind === "receipt")?.image;
+          const items = Array.isArray(o.items) ? (all.filter((x) => x.kind !== "receipt") as { kind: string; qty: number; unitPrice: number; pieces: { name: string; size: string; color: string }[] }[]) : [];
           const current = drafts[o.id] ?? norm(o.status);
           const dirty = drafts[o.id] && drafts[o.id] !== norm(o.status);
           return (
@@ -403,6 +445,7 @@ function OrdersTab() {
                   <p className="font-display text-lg font-semibold">{o.order_code} · ${o.total}</p>
                   <p className="text-xs text-muted-foreground">Ordered {new Date(o.created_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}</p>
                   <div className="mt-2"><StatusBadge s={norm(o.status)} /></div>
+                  {norm(o.status) === "Canceled" && <p className="mt-1 text-xs font-semibold text-destructive">Customer canceled this order — refund needed</p>}
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                 {norm(o.status) === "Pending" && <>
@@ -414,6 +457,10 @@ function OrdersTab() {
                 </select>
                 {dirty && <button onClick={() => saveStatus(o)} className="btn btn-primary h-9 px-3 text-[10px]">Save</button>}
                 {savedId === o.id && <span className="text-xs text-primary">Saved ✓</span>}
+                {norm(o.status) === "Archived"
+                  ? <button onClick={() => quick(o, "Pending")} className="btn btn-ghost h-9 px-3 text-[10px]">Unarchive</button>
+                  : <button onClick={() => quick(o, "Archived")} className="btn btn-ghost h-9 px-3 text-[10px]">Archive</button>}
+                <button onClick={() => removeOrder(o)} className="btn btn-ghost h-9 px-3 text-[10px] text-destructive">Delete</button>
                 </div>
               </div>
               <div className="mt-3 grid gap-1 text-sm sm:grid-cols-2">
@@ -423,6 +470,7 @@ function OrdersTab() {
                 <p><span className="text-muted-foreground">Address:</span> {o.address}</p>
                 {o.notes && <p className="sm:col-span-2"><span className="text-muted-foreground">Notes:</span> {o.notes}</p>}
               </div>
+              {receipt ? <a href={receipt} target="_blank" rel="noopener noreferrer" className="mt-3 block"><img src={receipt} alt="Payment receipt" className="max-h-40 border border-border" /><span className="text-xs underline">Payment receipt — open full</span></a> : <p className="mt-3 text-xs text-destructive">No receipt uploaded</p>}
               <ul className="mt-3 space-y-1 border-t border-border pt-3 text-sm">
                 {items.map((it, i) => (
                   <li key={i}>{it.qty} × {it.pieces.map((pc) => `${pc.name} (${[pc.color, pc.size].filter(Boolean).join(", ")})`).join(" + ")} — ${it.unitPrice * it.qty}</li>
