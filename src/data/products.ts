@@ -49,7 +49,10 @@ export const products: Product[] = [
   { id: "sakura-tee", name: "Sakura Tee", price: 27, images: [sakura], colors: [WHITE, BLACK], sizes: TEE_SIZES, category: "tee", type: "single", inStock: false },
   { id: "last-dance-tee", name: "The Last Dance Tee", price: 28, images: [lastDance], colors: [GREY, BLACK], sizes: TEE_SIZES, category: "tee", type: "single", inStock: true },
   { id: "after-midnight-hoodie", name: "After Midnight Hoodie", price: 45, images: [hoodieMidnight], colors: [BLACK, GREY], sizes: HOODIE_SIZES, category: "hoodie", type: "single", inStock: true, badge: "New" },
-  { id: "vice-script-hoodie", name: "Vice Script Hoodie", price: 48, images: [hoodieScript], colors: [GREY, BLACK], sizes: HOODIE_SIZES, category: "hoodie", type: "single", inStock: true },
+  { id: "vice-script-hoodie", name: "Vice Script Hoodie", price: 48, images: [hoodieScript], colors: [GREY, BLACK], sizes: HOODIE_SIZES, category: "hoodie", type: "single", inStock: true, salePrice: 40, description: "Charcoal hoodie with red Vice script embroidery." },
+  { id: "night-runner-hoodie", name: "Night Runner Hoodie", price: 50, images: [hoodieMidnight], colors: [BLACK], sizes: ["M", "L", "XL"], category: "hoodie", type: "single", inStock: true, comingSoon: true, description: "Oversized hoodie, arriving soon." },
+  { id: "street-signal-tee", name: "Street Signal Tee", price: 22, images: [nysc], colors: [WHITE], sizes: ["S", "M", "L", "XL"], category: "tee", type: "single", inStock: true, description: "Everyday tee with a small chest logo." },
+  { id: "crimson-dad-cap", name: "Crimson Dad Cap", price: 14, images: [cap], colors: [RED], sizes: ["One size"], category: "cap", type: "single", inStock: true, salePrice: 11, description: "Unstructured washed cap." },
   // Drop pieces
   { id: "d-soul-night", name: "Soul Night Tee", price: 30, images: [nysc], colors: [BLACK], sizes: TEE_SIZES, category: "tee", type: "drop", dropName: "Night Shift", inStock: true, badge: "Drop" },
   { id: "d-crimson-cap", name: "Crimson Script Cap", price: 18, images: [cap], colors: [BLACK, RED], sizes: ["One size"], category: "cap", type: "drop", dropName: "Night Shift", inStock: true, badge: "Drop" },
@@ -93,7 +96,8 @@ export function loadCatalog(force = false): Promise<void> {
       supabase.from("products").select("*").order("sort").order("created_at"),
       supabase.from("bundles").select("*").order("sort").order("created_at"),
     ]);
-    if (pr.error || br.error || !pr.data) return;
+    // An empty online catalog keeps the sample products below so the shop never looks blank.
+    if (pr.error || br.error || !pr.data || pr.data.length === 0) return;
     products.splice(0, products.length, ...pr.data.map((r) => ({
       id: r.id, name: r.name, price: Number(r.price),
       images: (r.images ?? []).map(resolveImage).filter(Boolean),

@@ -170,7 +170,7 @@ export function CommunitySection() {
     <section id="community" className={wrap}>
       <FadeUp>
         <div className="glass border border-border p-8 text-center md:p-16">
-          <h2 className="font-display text-3xl font-semibold uppercase tracking-tight md:text-5xl">Join the community</h2>
+          <h2 className="font-display text-3xl font-semibold uppercase tracking-tight md:text-5xl">Join the journey</h2>
           <p className="mx-auto mt-3 max-w-md text-sm text-muted-foreground">First to know about drops, restocks and new singles.</p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
             <a href={WHATSAPP_CHANNEL_URL} target="_blank" rel="noopener noreferrer" className="btn btn-primary">WhatsApp Channel</a>
