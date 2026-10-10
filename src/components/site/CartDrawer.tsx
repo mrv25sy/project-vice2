@@ -17,6 +17,17 @@ import {
 const money = (n: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: CURRENCY, maximumFractionDigits: 0 }).format(n);
 const PHONE_RE = /^\+?[0-9\s-]{9,15}$/;
 
+// Customer-facing order card look per status (light background, colored mark, clear message).
+const CARD: Record<string, { box: string; dot: string; icon: string; text: string }> = {
+  Pending: { box: "border-yellow-400 bg-yellow-100 text-yellow-950", dot: "bg-yellow-400 text-yellow-950", icon: "🕒", text: "Please wait for your order to be confirmed." },
+  Confirmed: { box: "border-blue-400 bg-blue-100 text-blue-950", dot: "bg-blue-500 text-white", icon: "⟳", text: "Confirmed — we're preparing your order." },
+  Processing: { box: "border-blue-400 bg-blue-100 text-blue-950", dot: "bg-blue-500 text-white", icon: "⟳", text: "Confirmed — we're preparing your order." },
+  Shipped: { box: "border-emerald-400 bg-emerald-50 text-emerald-950", dot: "bg-emerald-600 text-white", icon: "🚚", text: "Your order is on its way." },
+  Completed: { box: "border-green-400 bg-green-100 text-green-950", dot: "bg-green-600 text-white", icon: "✓", text: "Delivered. Thanks for riding with Vice!" },
+  Declined: { box: "border-red-400 bg-red-100 text-red-950", dot: "bg-red-600 text-white", icon: "✕", text: "This order was declined. Contact us on WhatsApp." },
+  Canceled: { box: "border-red-400 bg-red-100 text-red-950", dot: "bg-red-600 text-white", icon: "✕", text: "You canceled this order." },
+};
+
 function buildMessage(id: string, lines: CartLine[], c: Customer, total: number) {
   const rows = lines.flatMap((l) => {
     if (l.kind === "bundle") {
@@ -182,16 +193,20 @@ export function CartDrawer() {
               {sentNote && <p className="border border-primary/40 bg-primary/10 p-3 text-xs">{sentNote}</p>}
               <h3 className="font-display text-sm font-semibold uppercase tracking-[.2em]">Order history</h3>
               {history.length === 0 ? <p className="text-sm text-muted-foreground">No orders yet.</p> : (
-                <ul className="divide-y divide-border">
+                <ul className="space-y-3">
                   {history.map((o) => {
                     const st = live[o.id] === "Archived" ? "Pending" : live[o.id] ?? (o.status === "Canceled" ? "Canceled" : "Pending");
                     const canCancel = !["Canceled", "Declined", "Shipped", "Completed"].includes(st);
                     return (
-                    <li key={o.id + o.date} className="py-3">
-                      <div className="flex justify-between text-sm font-medium"><span>{o.id}</span><span>{money(o.total)}</span></div>
-                      <p className="text-xs text-muted-foreground">{new Date(o.date).toLocaleString()}</p>
-                      <div className="mt-1"><StatusBadge s={st} /></div>
-                      <ul className="mt-1 text-xs">{o.items.map((it, i) => <li key={i}>• {it}</li>)}</ul>
+                    <li key={o.id + o.date} className={`rounded-md border p-4 ${(CARD[st] ?? CARD.Pending!).box}`}>
+                      <div className="flex justify-between text-sm font-semibold"><span>{o.id}</span><span>{money(o.total)}</span></div>
+                      <p className="text-xs opacity-70">{new Date(o.date).toLocaleString()}</p>
+                      <div className="mt-2 flex items-center gap-2">
+                        <span className={`grid h-7 w-7 place-items-center rounded-full text-sm ${(CARD[st] ?? CARD.Pending!).dot}`}>{(CARD[st] ?? CARD.Pending!).icon}</span>
+                        <span className="text-sm font-bold uppercase tracking-widest">{st === "Confirmed" ? "Processing" : st}</span>
+                      </div>
+                      <p className="mt-1 text-xs font-medium">{(CARD[st] ?? CARD.Pending!).text}</p>
+                      <ul className="mt-2 text-xs">{o.items.map((it, i) => <li key={i}>• {it}</li>)}</ul>
                       {canCancel && (cancelId === o.id ? (
                         <div className="mt-3 space-y-2">
                           <SlideToCancel onDone={() => cancelOrder(o.id)} />
