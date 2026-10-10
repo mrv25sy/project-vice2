@@ -198,14 +198,14 @@ export function CartDrawer() {
                     const st = live[o.id] === "Archived" ? "Pending" : live[o.id] ?? (o.status === "Canceled" ? "Canceled" : "Pending");
                     const canCancel = !["Canceled", "Declined", "Shipped", "Completed"].includes(st);
                     return (
-                    <li key={o.id + o.date} className={`rounded-md border p-4 ${(CARD[st] ?? CARD.Pending!).box}`}>
+                    <li key={o.id + o.date} className={`rounded-md border p-4 ${(CARD[st] ?? CARD["Pending"]!).box}`}>
                       <div className="flex justify-between text-sm font-semibold"><span>{o.id}</span><span>{money(o.total)}</span></div>
                       <p className="text-xs opacity-70">{new Date(o.date).toLocaleString()}</p>
                       <div className="mt-2 flex items-center gap-2">
-                        <span className={`grid h-7 w-7 place-items-center rounded-full text-sm ${(CARD[st] ?? CARD.Pending!).dot}`}>{(CARD[st] ?? CARD.Pending!).icon}</span>
+                        <span className={`grid h-7 w-7 place-items-center rounded-full text-sm ${(CARD[st] ?? CARD["Pending"]!).dot}`}>{(CARD[st] ?? CARD["Pending"]!).icon}</span>
                         <span className="text-sm font-bold uppercase tracking-widest">{st === "Confirmed" ? "Processing" : st}</span>
                       </div>
-                      <p className="mt-1 text-xs font-medium">{(CARD[st] ?? CARD.Pending!).text}</p>
+                      <p className="mt-1 text-xs font-medium">{(CARD[st] ?? CARD["Pending"]!).text}</p>
                       <ul className="mt-2 text-xs">{o.items.map((it, i) => <li key={i}>• {it}</li>)}</ul>
                       {canCancel && (cancelId === o.id ? (
                         <div className="mt-3 space-y-2">
