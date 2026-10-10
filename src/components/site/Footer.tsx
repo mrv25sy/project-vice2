@@ -12,7 +12,7 @@ export function Footer() {
         <Logo className="h-10 w-10" />
         <div className="flex gap-8">
           <button onClick={() => setShipOpen((o) => !o)} aria-expanded={shipOpen} className="nav-link">Shipping</button>
-          <a href={WHATSAPP_CHAT} target="_blank" rel="noopener noreferrer" className="nav-link">Contact</a>
+          <a href={WHATSAPP_CHAT} target="_blank" rel="noopener noreferrer" className="nav-link">Customer Support</a>
         </div>
         <div className="flex gap-3">
           <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer" aria-label="Instagram" className="icon-btn">
