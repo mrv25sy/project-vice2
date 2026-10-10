@@ -118,7 +118,7 @@ function RootComponent() {
         </main>
         <Footer />
       </div>
-      <CartDrawer />
+      {!pathname.startsWith("/admin") && <CartDrawer />}
     </QueryClientProvider>
   );
 }
