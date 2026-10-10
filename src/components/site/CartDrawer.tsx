@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { CURRENCY, ORDERING_ENABLED, PHONE_NUMBER, PAYMENT_NAME, PAYMENT_ADDRESS } from "@/config";
 import qrAsset from "@/assets/payment-qr.jpg.asset.json";
 
@@ -8,7 +8,7 @@ const loadHistory = (): PastOrder[] => { try { return JSON.parse(localStorage.ge
 const saveHistory = (h: PastOrder[]) => localStorage.setItem(HISTORY_KEY, JSON.stringify(h.slice(0, 50)));
 import { bundles, getProduct, loadCatalog } from "@/data/products";
 import { supabase } from "@/integrations/supabase/client";
-import { StatusBadge, normStatus } from "@/lib/order-status";
+import { normStatus } from "@/lib/order-status";
 import {
   cart, GOVERNORATES, initCart, lineTotal, loadCustomer, saveCustomer, useCart,
   emptyCustomer, type CartLine, type Customer,
@@ -63,12 +63,27 @@ export function CartDrawer() {
   useEffect(() => { loadCatalog().finally(initCart); setForm(loadCustomer()); setHistory(loadHistory()); }, []);
   useEffect(() => { if (!s.open) setStep("cart"); }, [s.open]);
   const [live, setLive] = useState<Record<string, string>>({});
+  const [refreshing, setRefreshing] = useState(false);
+  const [checkedAt, setCheckedAt] = useState("");
+  const [statusErr, setStatusErr] = useState("");
+
+  const refreshStatuses = useCallback(() => {
+    if (!history.length) return Promise.resolve();
+    setRefreshing(true);
+    setStatusErr("");
+    return (supabase.rpc as any)("order_statuses", { codes: history.map((o) => o.id) })
+      .then(({ data, error }: { data: { order_code: string; status: string }[] | null; error: unknown }) => {
+        if (error) { setStatusErr("Couldn't check your order status right now. Please try again."); return; }
+        if (data) setLive(Object.fromEntries(data.map((r) => [r.order_code, normStatus(r.status)])));
+        setCheckedAt(new Date().toLocaleTimeString());
+      })
+      .finally(() => setRefreshing(false));
+  }, [history]);
+
   useEffect(() => {
     if (!s.open || !history.length) return;
-    void (supabase.rpc as any)("order_statuses", { codes: history.map((o) => o.id) }).then(({ data }: { data: { order_code: string; status: string }[] | null }) => {
-      if (data) setLive(Object.fromEntries(data.map((r) => [r.order_code, normStatus(r.status)])));
-    });
-  }, [s.open, step, history]);
+    void refreshStatuses();
+  }, [s.open, step, refreshStatuses]);
   useEffect(() => {
     if (!s.open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && cart.close();
@@ -191,7 +206,25 @@ export function CartDrawer() {
           {step === "history" && (
             <div className="space-y-4">
               {sentNote && <p className="border border-primary/40 bg-primary/10 p-3 text-xs">{sentNote}</p>}
-              <h3 className="font-display text-sm font-semibold uppercase tracking-[.2em]">Order history</h3>
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="font-display text-sm font-semibold uppercase tracking-[.2em]">Order history</h3>
+                {history.length > 0 && (
+                  <button
+                    onClick={() => void refreshStatuses()}
+                    disabled={refreshing}
+                    aria-label="Refresh order statuses"
+                    className="inline-flex shrink-0 items-center gap-2 border border-border px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[.2em] hover:border-primary disabled:opacity-60"
+                  >
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className={refreshing ? "animate-spin" : ""}><path d="M21 12a9 9 0 1 1-2.64-6.36" /><path d="M21 3v6h-6" /></svg>
+                    {refreshing ? "Checking…" : "Refresh"}
+                  </button>
+                )}
+              </div>
+              {statusErr ? (
+                <p className="text-xs text-primary">{statusErr}</p>
+              ) : checkedAt ? (
+                <p className="text-[11px] text-muted-foreground">Status checked at {checkedAt}</p>
+              ) : null}
               {history.length === 0 ? <p className="text-sm text-muted-foreground">No orders yet.</p> : (
                 <ul className="space-y-3">
                   {history.map((o) => {
