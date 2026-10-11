@@ -254,11 +254,12 @@ function ProductForm({ initial, onDone }: { initial: ProductRow; onDone: () => v
         <div><label className={label}>Price (USD)</label><input className={input} type="number" min={0} value={p.price} onChange={(e) => set("price", Number(e.target.value))} /></div>
         <CategoryPicker value={p.category} onChange={(v) => set("category", v)} />
         <div><label className={label}>Sale price (leave empty = no sale)</label><input className={input} type="number" min={0} value={p.sale_price ?? ""} onChange={(e) => set("sale_price", e.target.value === "" ? null : Number(e.target.value))} /></div>
-        <div><label className={label}>Type</label>
-          <select className={input} value={p.type} onChange={(e) => set("type", e.target.value)}>
-            <option value="single">Single</option><option value="drop">Drop</option>
+        <div><label className={label}>Section</label>
+          <select className={input} value={p.type.startsWith("section:") ? "section" : p.type} onChange={(e) => set("type", e.target.value === "section" ? "section:" : e.target.value)}>
+            <option value="single">Singles</option><option value="drop">Drop</option><option value="section">Custom section…</option>
           </select></div>
         {p.type === "drop" && <div><label className={label}>Drop name</label><input className={input} value={p.drop_name ?? ""} onChange={(e) => set("drop_name", e.target.value)} /></div>}
+        {p.type.startsWith("section:") && <div><label className={label}>Custom section name</label><input className={input} value={p.type.slice(8)} placeholder="e.g. Summer Picks" onChange={(e) => set("type", `section:${e.target.value}`)} /></div>}
         <div><label className={label}>Badge (optional)</label><input className={input} value={p.badge ?? ""} placeholder="New" onChange={(e) => set("badge", e.target.value)} /></div>
         <div className="sm:col-span-2"><label className={label}>Available sizes</label>
           <div className="flex flex-wrap gap-2">
@@ -377,7 +378,7 @@ function BundlesTab() {
   );
 }
 
-const STATUSES = ORDER_STATUSES;
+const STATUSES = ORDER_STATUSES.filter((s) => s !== "Canceled");
 
 function OrdersTab() {
   const [rows, setRows] = useState<OrderRow[]>([]);
@@ -422,7 +423,7 @@ function OrdersTab() {
   return (
     <div>
       <div className="mb-6 flex flex-wrap items-center gap-2">
-        {["All", ...STATUSES, "Archived"].map((s) => (
+        {["All", ...STATUSES, "Canceled", "Archived"].map((s) => (
           <button key={s} onClick={() => setFilter(s)} className={`btn h-9 px-3 text-[10px] ${filter === s ? "btn-primary" : "btn-ghost"}`}>
             {s === "Canceled" ? "Canceled by customer" : s} ({s === "All" ? active.length : rows.filter((o) => norm(o.status) === s).length})
           </button>
@@ -453,6 +454,7 @@ function OrdersTab() {
                   <button onClick={() => quick(o, "Declined")} className="btn h-9 bg-red-600 px-3 text-[10px] text-white">✕ Decline</button>
                 </>}
                 <select value={current} onChange={(e) => setDrafts((d) => ({ ...d, [o.id]: e.target.value }))} className="h-9 border border-border bg-background px-2 text-sm">
+                  {current === "Canceled" && <option value="Canceled" disabled>Canceled by customer</option>}
                   {STATUSES.map((s) => <option key={s}>{s}</option>)}
                 </select>
                 {dirty && <button onClick={() => saveStatus(o)} className="btn btn-primary h-9 px-3 text-[10px]">Save</button>}

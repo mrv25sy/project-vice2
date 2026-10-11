@@ -15,7 +15,8 @@ export type Product = {
   colors: Color[];
   sizes: string[];
   category: string;
-  type: "single" | "drop";
+  /** "single", "drop", or "section:<Name>" for a custom homepage section. */
+  type: string;
   dropName?: string | undefined;
   inStock: boolean;
   comingSoon?: boolean;
@@ -60,8 +61,13 @@ export const products: Product[] = [
   { id: "d-23", name: "Twenty Three Tee", price: 32, images: [lastDance], colors: [GREY], sizes: TEE_SIZES, category: "tee", type: "drop", dropName: "Night Shift", inStock: true, badge: "Drop" },
 ];
 
-export const drops = [
-  { name: "Night Shift", tagline: "Made for the hours after midnight." },
+export type Drop = { name: string; tagline: string; cover: string };
+// Sample drops (placeholders) — edit names, descriptions and cover photos freely.
+export const drops: Drop[] = [
+  { name: "Night Shift", tagline: "Made for the hours after midnight.", cover: cap },
+  { name: "Sakura Season", tagline: "Soft blooms, loud streets. A spring capsule.", cover: sakura },
+  { name: "The Last Dance", tagline: "A tribute to the legends of the court.", cover: lastDance },
+  { name: "After Hours", tagline: "Heavyweight hoodies for cold city nights.", cover: hoodieMidnight },
 ];
 export const activeDrop = drops[0];
 
