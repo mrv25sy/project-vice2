@@ -14,6 +14,31 @@ export type Database = {
   }
   public: {
     Tables: {
+      broadcast_messages: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          tag: string | null
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          tag?: string | null
+          title: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          tag?: string | null
+          title?: string
+        }
+        Relationships: []
+      }
       bundles: {
         Row: {
           created_at: string
@@ -44,6 +69,7 @@ export type Database = {
       }
       orders: {
         Row: {
+          access_token: string
           address: string
           created_at: string
           governorate: string
@@ -55,9 +81,11 @@ export type Database = {
           phone: string
           status: string
           total: number
+          user_id: string | null
         }
         ComputedFields: never
         Insert: {
+          access_token?: string
           address: string
           created_at?: string
           governorate: string
@@ -69,8 +97,10 @@ export type Database = {
           phone: string
           status?: string
           total?: number
+          user_id?: string | null
         }
         Update: {
+          access_token?: string
           address?: string
           created_at?: string
           governorate?: string
@@ -82,6 +112,7 @@ export type Database = {
           phone?: string
           status?: string
           total?: number
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -146,6 +177,59 @@ export type Database = {
         }
         Relationships: []
       }
+      profiles: {
+        Row: {
+          address: string | null
+          avatar_url: string | null
+          created_at: string
+          full_name: string | null
+          governorate: string | null
+          id: string
+          phone: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string | null
+          avatar_url?: string | null
+          created_at?: string
+          full_name?: string | null
+          governorate?: string | null
+          id: string
+          phone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          avatar_url?: string | null
+          created_at?: string
+          full_name?: string | null
+          governorate?: string | null
+          id?: string
+          phone?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      store_settings: {
+        Row: {
+          key: string
+          updated_at: string
+          value: string
+        }
+        ComputedFields: never
+        Insert: {
+          key: string
+          updated_at?: string
+          value: string
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          value?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
@@ -170,12 +254,23 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      cancel_order: {
+        Args: { code: string; token: string }
+        Returns: undefined
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
         Returns: boolean
+      }
+      order_statuses: {
+        Args: { tokens: string[] }
+        Returns: {
+          order_code: string
+          status: string
+        }[]
       }
     }
     Enums: {
