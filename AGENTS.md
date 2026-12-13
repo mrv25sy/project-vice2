@@ -32,3 +32,5 @@
 - Store account lifecycle uses an auth signup trigger plus an authenticated insert-only profile RPC in the original store database; avoids missing profiles without overwriting saved details or assigning roles.
 - Root session monitoring verifies Auth on startup, focus, reconnection and every 30 seconds while visible; clears deleted sessions only on authoritative failures, not network outages.
 - Signup phone parsing lives in a dedicated schema-backed helper shared by validation and tests; strict input is checked before normalizing account metadata without changing checkout or legacy sign-in handling.
+- Storefront size selectors use src/lib/sizes.ts without altering saved sizes or stock; missing sizes must never be inserted.
+- Share metadata uses src/lib/share-images.ts on leaf routes with self-referencing canonical URLs; product photos come from loader data and the homepage uses the sized Vice logo.

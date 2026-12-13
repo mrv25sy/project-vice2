@@ -7,6 +7,7 @@ import { DropsCarousel } from "./DropsCarousel";
 import { RatingStars } from "./RatingStars";
 import { FavoriteButton } from "./FavoriteButton";
 import { Lock, X } from "lucide-react";
+import { sortSizes } from "@/lib/sizes";
 
 const price = (n: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: CURRENCY, maximumFractionDigits: 0 }).format(n);
 
@@ -274,7 +275,7 @@ function BundleModal({ id, onClose }: { id: string; onClose: () => void }) {
               <p className="text-xs text-muted-foreground">Alone: {price(finalPrice(p))} · <Link to="/product/$id" params={{ id: p.id }} className="text-primary underline">Buy single</Link></p>
               {p.sizes.length > 1 && (
                 <div className="mt-3 flex flex-wrap gap-1.5" role="radiogroup" aria-label={`Size for ${p.name}`}>
-                  {p.sizes.map((sz) => {
+                  {sortSizes(p.sizes).map((sz) => {
                     const out = stockFor(p, sz) === 0;
                     const on = picks[i] === sz;
                     return <button key={sz} type="button" disabled={out} onClick={() => setPicks((x) => ({ ...x, [i]: sz }))}

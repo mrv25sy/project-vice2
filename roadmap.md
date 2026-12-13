@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Verify listed-size ordering with tests and live/isolated product browser checks; bundle selectors share the same helper
+- [x] Verify homepage/logo and product sharing tags, server-rendered product metadata, and product image accessibility (actual WhatsApp preview requires publishing)
+
 - [x] Improve Shipping & FAQ mobile native typing and caret visibility; isolated light/dark mobile browser checks passed for editing, FAQ Save/Discard and shipping Save (real phone/admin session remains unverified below)
 
 - [x] Add automatic profile repair and deleted-account session checks

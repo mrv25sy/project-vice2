@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCatalogVersion, useCatalogReady, loadCatalog, sectionHidden as h } from "@/data/products";
 import { Hero } from "@/components/site/Hero";
+import { imageMeta, logoShareImage, pageUrl } from "@/lib/share-images";
 import { DropsSection, SinglesSection, BundlesSection, CommunitySection, CustomSections, CrewBanner, InstagramSection } from "@/components/site/Sections";
 
 const title = "Vice — Street calls, we answer";
@@ -14,8 +15,13 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: title },
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: pageUrl("/") },
+      ...imageMeta(logoShareImage),
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: pageUrl("/") }],
   }),
   component: Index,
 });
