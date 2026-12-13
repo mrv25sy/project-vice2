@@ -225,12 +225,11 @@ function AuthForm() {
           <input className={input} required placeholder="Full name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
           <input className={input} type="email" required placeholder="Email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value.trim())} />
           <div className="space-y-1.5">
-            <input className={input} type="tel" required aria-label="Phone number" aria-describedby="signup-phone-format" placeholder="0912345678 or +963912345678" autoComplete="tel" inputMode="tel" pattern={SIGNUP_PHONE_PATTERN} title={SIGNUP_PHONE_ERROR} value={phone} onChange={(e) => {
+            <input className={input} type="tel" required aria-label="Phone number" placeholder="Phone number" autoComplete="tel" inputMode="tel" pattern={SIGNUP_PHONE_PATTERN} title={SIGNUP_PHONE_ERROR} value={phone} onChange={(e) => {
               const value = e.target.value;
               setPhone(value);
               e.target.setCustomValidity(value && parseSignupPhone(value) === null ? SIGNUP_PHONE_ERROR : "");
             }} />
-            <p id="signup-phone-format" className="text-xs text-muted-foreground">09 + 8 digits, or +963 + 9 digits starting with 9.</p>
           </div>
         </>)}
         <input className={input} type="password" required minLength={6} placeholder="Password" autoComplete={mode === "in" ? "current-password" : "new-password"} value={pw} onChange={(e) => setPw(e.target.value)} />
