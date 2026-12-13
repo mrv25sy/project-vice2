@@ -50,6 +50,34 @@
       "when": 1791724885887,
       "tag": "0006_settings_profiles_customer_orders",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1791873182712,
+      "tag": "0007_avatars_and_inbox",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1791873183712,
+      "tag": "0008_order_access_tokens",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1791873184712,
+      "tag": "0009_verify_order_total",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1791873185712,
+      "tag": "0010_admin_requires_verified_email",
+      "breakpoints": true
     }
   ]
 }

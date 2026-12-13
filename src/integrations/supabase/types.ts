@@ -14,149 +14,32 @@ export type Database = {
   }
   public: {
     Tables: {
-      bundles: {
+      goals: {
         Row: {
           created_at: string
+          done: boolean
           id: string
-          name: string
-          price: number
-          product_ids: string[]
-          sort: number
-        }
-        Insert: {
-          created_at?: string
-          id: string
-          name: string
-          price?: number
-          product_ids?: string[]
-          sort?: number
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          name?: string
-          price?: number
-          product_ids?: string[]
-          sort?: number
-        }
-        Relationships: []
-      }
-      orders: {
-        Row: {
-          address: string
-          created_at: string
-          governorate: string
-          id: string
-          items: Json
-          name: string
-          notes: string | null
-          order_code: string
-          phone: string
-          status: string
-          total: number
-        }
-        Insert: {
-          address: string
-          created_at?: string
-          governorate: string
-          id?: string
-          items?: Json
-          name: string
-          notes?: string | null
-          order_code: string
-          phone: string
-          status?: string
-          total?: number
-        }
-        Update: {
-          address?: string
-          created_at?: string
-          governorate?: string
-          id?: string
-          items?: Json
-          name?: string
-          notes?: string | null
-          order_code?: string
-          phone?: string
-          status?: string
-          total?: number
-        }
-        Relationships: []
-      }
-      products: {
-        Row: {
-          badge: string | null
-          category: string
-          colors: Json
-          coming_soon: boolean
-          created_at: string
-          description: string | null
-          details: Json
-          drop_name: string | null
-          id: string
-          images: string[]
-          in_stock: boolean
-          name: string
-          price: number
-          sale_price: number | null
-          sizes: string[]
-          sort: number
-          type: string
-        }
-        Insert: {
-          badge?: string | null
-          category?: string
-          colors?: Json
-          coming_soon?: boolean
-          created_at?: string
-          description?: string | null
-          details?: Json
-          drop_name?: string | null
-          id: string
-          images?: string[]
-          in_stock?: boolean
-          name: string
-          price?: number
-          sale_price?: number | null
-          sizes?: string[]
-          sort?: number
-          type?: string
-        }
-        Update: {
-          badge?: string | null
-          category?: string
-          colors?: Json
-          coming_soon?: boolean
-          created_at?: string
-          description?: string | null
-          details?: Json
-          drop_name?: string | null
-          id?: string
-          images?: string[]
-          in_stock?: boolean
-          name?: string
-          price?: number
-          sale_price?: number | null
-          sizes?: string[]
-          sort?: number
-          type?: string
-        }
-        Relationships: []
-      }
-      user_roles: {
-        Row: {
-          id: string
-          role: Database["public"]["Enums"]["app_role"]
+          note: string | null
+          target_date: string | null
+          title: string
           user_id: string
         }
         Insert: {
+          created_at?: string
+          done?: boolean
           id?: string
-          role: Database["public"]["Enums"]["app_role"]
+          note?: string | null
+          target_date?: string | null
+          title: string
           user_id: string
         }
         Update: {
+          created_at?: string
+          done?: boolean
           id?: string
-          role?: Database["public"]["Enums"]["app_role"]
+          note?: string | null
+          target_date?: string | null
+          title?: string
           user_id?: string
         }
         Relationships: []
@@ -166,16 +49,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      has_role: {
-        Args: {
-          _role: Database["public"]["Enums"]["app_role"]
-          _user_id: string
-        }
-        Returns: boolean
-      }
+      [_ in never]: never
     }
     Enums: {
-      app_role: "admin" | "user"
+      [_ in never]: never
     }
     CompositeTypes: {
       [_ in never]: never
@@ -302,8 +179,6 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {
-      app_role: ["admin", "user"],
-    },
+    Enums: {},
   },
 } as const
