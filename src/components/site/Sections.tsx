@@ -60,10 +60,10 @@ export function ProductCard({ p }: { p: Product }) {
   const back = !soon && imgs.length > 1 ? backImage(imgs) : undefined;
   void onHome;
   return (
-    <article className="group relative flex min-w-0 flex-col">
-      <Link to="/product/$id" params={{ id: p.id }} className="relative block aspect-[4/5] overflow-hidden bg-muted">
-        <img src={imgs[0]} alt={p.name} loading="lazy" width={768} height={768} className={`h-full w-full object-cover transition-all duration-700 group-hover:scale-[1.03] ${back ? "group-hover:opacity-0" : ""} ${soon ? "scale-110 blur-[7px]" : ""}`} />
-        {back && <img src={back} alt={`${p.name} back view`} loading="lazy" width={768} height={768} className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-700 group-hover:opacity-100" />}
+    <article className="relative flex min-w-0 flex-col">
+      <Link to="/product/$id" params={{ id: p.id }} className="group/photo relative block aspect-[4/5] overflow-hidden bg-muted">
+        <img src={imgs[0]} alt={p.name} loading="lazy" width={768} height={768} className={`h-full w-full object-cover transition-all duration-700 group-hover/photo:scale-[1.03] ${back ? "group-hover/photo:opacity-0" : ""} ${soon ? "scale-110 blur-[7px]" : ""}`} />
+        {back && <img src={back} alt={`${p.name} back view`} loading="lazy" width={768} height={768} className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-700 group-hover/photo:opacity-100" />}
         {soon && <SoonLock />}
         {!soon && (!available || onSale(p) || p.badge) && (
           <span className="absolute left-2 top-2 flex flex-col items-start gap-1">
