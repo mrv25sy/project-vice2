@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Add a floating product purchase bar with current price and selections, keeping the inline button
+- [x] Verify top/bottom purchases, size prompt, selected quantity, cart/size-guide hiding, footer clearance and navigation cleanup at 320/393/679/1280px
+
 - [x] Keep the shop in place while the cart is open and restore its position on close
 - [x] Verify cart close by outside tap, close button and Escape on mobile and desktop (320/393/1280px Chromium checks passed)
 - [x] Run scroll-lock regression tests (4 passed, including simulated browser scroll reset and navigation)
