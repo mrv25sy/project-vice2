@@ -185,13 +185,9 @@ function ProductView() {
           </div>
 
           {available ? (
-            ORDERING_ENABLED ? (
-              <div>
-                <button type="button" onClick={addToCart} className="btn btn-primary w-full">Add to cart</button>
-              </div>
-            ) : (
+            !ORDERING_ENABLED ? (
               <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="btn btn-primary w-full">Order on Instagram</a>
-            )
+            ) : null
           ) : !soon ? (
             <div className="flex flex-col gap-2">
               <a href={`https://wa.me/${PHONE_NUMBER.replace(/\D/g, "")}?text=${encodeURIComponent(`Hi Vice! Will "${p.name}"${size ? ` in size ${size}` : ""} be restocked?`)}`} target="_blank" rel="noopener noreferrer" className="btn btn-primary w-full">Ask about restock on WhatsApp</a>
