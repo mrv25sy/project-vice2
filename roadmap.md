@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Keep the shop in place while the cart is open and restore its position on close
+- [x] Verify cart close by outside tap, close button and Escape on mobile and desktop (320/393/1280px Chromium checks passed)
+- [x] Run scroll-lock regression tests (4 passed, including simulated browser scroll reset and navigation)
+
 - [x] Display admin order and receipt amounts in the selected storefront currency, preserving USD storage
 - [x] Show My orders together by default with All/Active/History filtering and finished-status glows
 - [x] Verify these displays with isolated data, without creating or changing live orders (admin display tests and desktop/mobile browser checks passed)

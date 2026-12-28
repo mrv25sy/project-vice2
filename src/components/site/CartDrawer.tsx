@@ -4,6 +4,7 @@ import { ORDERING_ENABLED, PHONE_NUMBER } from "@/config";
 import { DEFAULT_CURRENCY, formatMoney, useMoney, useMoneyText } from "@/lib/currency";
 import { usePaymentSettings } from "@/lib/store-settings";
 import { MAX_QUANTITY } from "@/lib/quantity";
+import { lockPageScroll } from "@/lib/scroll-lock";
 import { Check, CheckCircle2, Clock, Download, HelpCircle, Loader, Receipt, Truck, UploadCloud, X, XCircle, Copy, type LucideIcon } from "lucide-react";
 import { ReceiptPrinter, type ReceiptOrder } from "@/components/site/ReceiptPrinter";
 
@@ -163,8 +164,8 @@ export function CartDrawer() {
     if (!s.open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && cart.close();
     document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
-    return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
+    const unlock = lockPageScroll();
+    return () => { document.removeEventListener("keydown", onKey); unlock(); };
   }, [s.open]);
 
   if (!ORDERING_ENABLED) return null;
