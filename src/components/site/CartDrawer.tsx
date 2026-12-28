@@ -1,6 +1,7 @@
 import { loadSuggestions, pickSuggestion, useSuggestionsVersion } from "@/data/suggestions";
 import { useCallback, useEffect, useState } from "react";
-import { CURRENCY, ORDERING_ENABLED, PHONE_NUMBER } from "@/config";
+import { ORDERING_ENABLED, PHONE_NUMBER } from "@/config";
+import { DEFAULT_CURRENCY, formatMoney, useMoney, useMoneyText } from "@/lib/currency";
 import { usePaymentSettings } from "@/lib/store-settings";
 import { MAX_QUANTITY } from "@/lib/quantity";
 import { Check, CheckCircle2, Clock, Download, HelpCircle, Loader, Receipt, Truck, UploadCloud, X, XCircle, Copy, type LucideIcon } from "lucide-react";
@@ -13,7 +14,7 @@ const saveHistory = (h: PastOrder[]) => localStorage.setItem(HISTORY_KEY, JSON.s
 import { bundles, getProduct, loadCatalog, finalPrice, stockFor } from "@/data/products";
 import { supabase } from "@/lib/store-client";
 import { storeClient } from "@/lib/store-client";
-import { normStatus } from "@/lib/order-status";
+import { matchesOrderFilter, normStatus, orderGlowClass, type OrderFilter } from "@/lib/order-status";
 import { applyCoupon, customerNumber, type Coupon } from "@/lib/coupons";
 import { OTHER_BRANCH, activeCompanies, areasFor, openAreasFor, branchesFor, companyName, placeState, useShipping } from "@/data/shipping";
 /** The chosen area, or the only area when a governorate has just one. */
@@ -22,7 +23,7 @@ import {
   cart, GOVERNORATES, initCart, lineTotal, loadCustomer, saveCustomer, useCart,
   emptyCustomer, type CartLine, type Customer, stockProblems } from "@/lib/cart";
 
-const money = (n: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: CURRENCY, maximumFractionDigits: 0 }).format(n);
+const dollars = (n: number) => formatMoney(n, DEFAULT_CURRENCY);
 const PHONE_RE = /^09\d{8}$/;
 
 // Customer-facing order card look per status (light background, colored mark, clear message).
@@ -39,6 +40,8 @@ const CARD: Record<string, { tone: string; icon: LucideIcon; text: string }> = {
 
 
 export function CartDrawer() {
+  const money = useMoney();
+  const moneyText = useMoneyText();
   const s = useCart();
   useShipping();
   const paySet = usePaymentSettings();
@@ -52,8 +55,7 @@ export function CartDrawer() {
   const [history, setHistory] = useState<PastOrder[]>([]);
   const [copied, setCopied] = useState("");
   const [printing, setPrinting] = useState<ReceiptOrder | null>(null);
-  // false = Active tab, true = History tab (finished orders).
-  const [showHidden, setShowHidden] = useState(false);
+  const [orderFilter, setOrderFilter] = useState<OrderFilter>("All");
   const [sentNote, setSentNote] = useState("");
   const [cancelId, setCancelId] = useState("");
   const [receipt, setReceipt] = useState("");
@@ -64,7 +66,7 @@ export function CartDrawer() {
   const [couponCtx, setCouponCtx] = useState<{ id: number | null; used: string[] }>({ id: null, used: [] });
 
   useEffect(() => {
-    const showOrders = () => { setSentNote(""); setShowHidden(false); setStep("history"); cart.open(); };
+    const showOrders = () => { setSentNote(""); setOrderFilter("All"); setStep("history"); cart.open(); };
     window.addEventListener("vice:orders", showOrders);
     return () => window.removeEventListener("vice:orders", showOrders);
   }, []);
@@ -80,7 +82,7 @@ export function CartDrawer() {
     const describe = (i: any): string | null => {
       if (typeof i === "string") return i;
       if (!i || i.kind === "receipt") return null;
-      if (i.kind === "coupon") return `COUPON ${i.code} −${money(Number(i.discount) || 0)}`;
+      if (i.kind === "coupon") return `COUPON ${i.code} −${dollars(Number(i.discount) || 0)}`;
       if (i.kind === "shipping") return `Shipping: ${[i.company, i.branch].filter(Boolean).join(" — ")}`;
       if (i.kind === "bundle") return `${bundles.find((b) => b.id === i.bundleId)?.name ?? "Bundle"} × ${i.qty ?? 1}`;
       const pc = Array.isArray(i.pieces) ? i.pieces[0] : null;
@@ -190,7 +192,7 @@ export function CartDrawer() {
     }
     const r = applyCoupon(c, { now: new Date(), lines: couponLines, customerId: id, usedCodes: used });
     if (r.error) return setCouponMsg(r.error);
-    setCouponCtx({ id, used }); setApplied(c!); setCouponMsg(`Saved ${money(r.discount ?? 0)}`);
+    setCouponCtx({ id, used }); setApplied(c!); setCouponMsg(`Saved ${dollars(r.discount ?? 0)}`);
   };
 
   const update = (k: keyof Customer, v: string) => {
@@ -243,7 +245,7 @@ export function CartDrawer() {
     const branchText = areaText + (form.branch === OTHER_BRANCH ? form.shipDetails.trim() : [form.branch, form.shipDetails.trim()].filter(Boolean).join(" — "));
     const shipLine = `SHIP: ${companyName(form.company)} — ${branchText}`;
     const items = s.lines.map((l) => l.kind === "bundle" ? `${bundles.find((b) => b.id === l.bundleId)?.name ?? "Bundle"} × ${l.qty}` : `${getProduct(l.pieces[0]?.productId ?? "")?.name} (${l.pieces[0]?.size}) × ${l.qty}`);
-    if (applied && discount) items.push(`COUPON ${applied.code} −${money(discount)}`);
+    if (applied && discount) items.push(`COUPON ${applied.code} −${dollars(discount)}`);
     items.push(shipLine);
     const { data: authUser } = await supabase.auth.getUser();
     const token = crypto.randomUUID();
@@ -294,7 +296,7 @@ export function CartDrawer() {
     const fromDb = live[o.id];
     return fromDb === "Archived" ? "Pending" : fromDb ?? (checked ? "Missing" : o.status === "Canceled" ? "Canceled" : "Pending");
   };
-  const isFinal = (st: string) => ["Completed", "Delivered", "Declined", "Canceled", "Missing"].includes(st);
+  const shownOrders = history.filter((o) => matchesOrderFilter(statusOf(o), orderFilter));
 
   return (
     <>
@@ -311,7 +313,7 @@ export function CartDrawer() {
           ) : (
             <div className="flex items-center gap-4">
               <h2 className="font-display text-sm font-semibold uppercase tracking-[.2em]">Your cart</h2>
-              <button onClick={() => { setSentNote(""); setShowHidden(false); setStep("history"); }} className="nav-link hover:text-foreground">My orders</button>
+              <button onClick={() => { setSentNote(""); setOrderFilter("All"); setStep("history"); }} className="nav-link hover:text-foreground">My orders</button>
             </div>
           )}
           <button onClick={cart.close} aria-label="Close cart" className="icon-btn"><X size={18} strokeWidth={1.75} /></button>
@@ -320,7 +322,7 @@ export function CartDrawer() {
         <div className="flex-1 overflow-y-auto px-4 py-5 sm:px-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {s.notices.length > 0 && (
             <div className="mb-4 border border-primary/40 bg-primary/10 p-3 text-xs">
-              {s.notices.map((n) => <p key={n}>{n}</p>)}
+              {s.notices.map((n) => <p key={n}>{moneyText(n)}</p>)}
               <button onClick={cart.dismissNotices} className="mt-2 underline underline-offset-4">OK</button>
             </div>
           )}
@@ -367,17 +369,30 @@ export function CartDrawer() {
               ) : checkedAt ? (
                 <p className="text-[11px] text-muted-foreground">Status checked at {checkedAt}</p>
               ) : null}
-              <div className="grid grid-cols-2 border border-border text-[11px] font-semibold uppercase tracking-[.2em]">
-                <button onClick={() => setShowHidden(false)} className={`py-2 ${!showHidden ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>Active ({history.filter((o) => !isFinal(statusOf(o))).length})</button>
-                <button onClick={() => setShowHidden(true)} className={`py-2 ${showHidden ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>History ({history.filter((o) => isFinal(statusOf(o))).length})</button>
+              <div role="group" aria-label="Filter orders" className="grid grid-cols-3 gap-2">
+                  {(["All", "Active", "History"] as const).map((filter) => (
+                    <button
+                      key={filter}
+                      type="button"
+                      aria-pressed={orderFilter === filter}
+                      aria-describedby="my-orders-filter-description"
+                      onClick={() => setOrderFilter(filter)}
+                      className={`flex min-h-11 min-w-0 items-center justify-center gap-1.5 border px-2 py-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${orderFilter === filter ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-muted-foreground hover:border-primary hover:text-foreground"}`}
+                    >
+                      {filter} <span className="text-[10px]">({history.filter((o) => matchesOrderFilter(statusOf(o), filter)).length})</span>
+                    </button>
+                  ))}
               </div>
-              {history.filter((o) => isFinal(statusOf(o)) === showHidden).length === 0 ? <p className="text-sm text-muted-foreground">{showHidden ? "No past orders yet. Completed, declined and canceled orders appear here." : "No active orders right now."}</p> : (
+              <p id="my-orders-filter-description" className="text-xs text-muted-foreground">
+                {orderFilter === "All" ? "All your orders, active and past." : orderFilter === "Active" ? "Active orders — orders still in progress." : "History of your orders — completed, declined and canceled."}
+              </p>
+              {shownOrders.length === 0 ? <p className="text-sm text-muted-foreground">{orderFilter === "All" ? "No orders yet." : orderFilter === "History" ? "No past orders yet. Completed, declined and canceled orders appear here." : "No active orders right now."}</p> : (
                 <ul className="space-y-3">
-                  {history.filter((o) => isFinal(statusOf(o)) === showHidden).map((o) => {
+                  {shownOrders.map((o) => {
                     const st = statusOf(o);
                     const canCancel = st === "Pending";
                     return (
-                    <li key={o.id + o.date} className="overflow-hidden rounded-xl border border-border bg-card">
+                    <li key={o.id + o.date} className={`overflow-hidden rounded-xl border border-border bg-card ${orderGlowClass(st)}`}>
                       {(() => { const c = CARD[st] ?? CARD["Pending"]!; const Ic = c.icon; return (
                       <div className="flex items-center gap-3 px-4 pt-4">
                         <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full border border-current/30 ${c.tone}`}><Ic size={18} strokeWidth={1.5} /></span>
@@ -392,7 +407,7 @@ export function CartDrawer() {
                         <div className="text-right"><dt className="text-muted-foreground">Placed</dt><dd className="font-semibold">{new Date(o.date).toLocaleDateString(undefined, { day: "numeric", month: "short" })} · {new Date(o.date).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}</dd></div>
                       </dl>
                       <ul className="space-y-1.5 px-4 py-3 text-xs">
-                        {o.items.map((it, i) => <li key={i} className="flex gap-2"><span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-muted-foreground" /><span>{it}</span></li>)}
+                        {o.items.map((it, i) => <li key={i} className="flex gap-2"><span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-muted-foreground" /><span>{moneyText(it)}</span></li>)}
                       </ul>
                       {st === "Canceled" && (
                         <div className="mx-4 mb-3 rounded-lg bg-muted/50 p-3 text-xs text-foreground">
@@ -578,7 +593,7 @@ export function CartDrawer() {
                     )}
                   </div>
                 )}
-                {couponMsg && <p className="mt-1 text-xs text-primary">{couponMsg}</p>}
+                {couponMsg && <p className="mt-1 text-xs text-primary">{moneyText(couponMsg)}</p>}
               </div>
             )}
             <div className="flex items-baseline justify-between">
@@ -648,6 +663,7 @@ function Field({ label, error, children }: { label: string; error?: string | und
 }
 
 function SuggestionTile({ lines }: { lines: CartLine[] }) {
+  const money = useMoney();
   useSuggestionsVersion();
   useEffect(() => { void loadSuggestions(); }, []);
   const ids = lines.flatMap((l) => l.pieces.map((pc) => pc.productId));
@@ -698,6 +714,7 @@ function SuggestionTile({ lines }: { lines: CartLine[] }) {
 }
 
 function Line({ l }: { l: CartLine }) {
+  const money = useMoney();
   const bundle = l.kind === "bundle" ? bundles.find((b) => b.id === l.bundleId) : undefined;
   const first = getProduct(l.pieces[0]?.productId ?? "");
   return (
