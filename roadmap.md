@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Update cart Delivery branch label, blank dropdowns with trash clear buttons, and 200-character Notes limit
+- [x] Verify delivery clearing and dependent resets with tests and actual mobile-sized checkout (9 tests passed)
+
 - [x] Add a floating product purchase bar with current price and selections, keeping the inline button
 - [x] Verify top/bottom purchases, size prompt, selected quantity, cart/size-guide hiding, footer clearance and navigation cleanup at 320/393/679/1280px
 
@@ -59,3 +62,9 @@
 - [ ] Add manual USD/SYP display controls in Admin Payment without changing USD calculations
 - [ ] Add optional selected-color info in Admin Designs and product pages
 - [ ] Verify currency switching, discounts, pending display, saved settings, and color notes without live writes
+
+- [x] Remove coupon customer-number placeholder and add individual unlimited/member-only/everyone usage controls
+- [x] Update shared checkout validation and prepare server-enforced guest coupon SQL; 19 targeted tests, isolated SQL regressions, and desktop/mobile admin checks passed
+- [ ] Apply supabase-coupon-usage.sql to the original store database (requires owner's SQL Editor)
+- [x] Confirm birthday remains optional in manual signup/profile; birthday validation tests and mobile signup picker check passed (no SQL needed)
+- [ ] Update pre-existing share-image tests for the configured domain (2 unrelated full-suite failures; no sharing code changed)

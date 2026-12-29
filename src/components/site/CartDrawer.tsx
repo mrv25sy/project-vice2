@@ -7,6 +7,7 @@ import { MAX_QUANTITY } from "@/lib/quantity";
 import { lockPageScroll } from "@/lib/scroll-lock";
 import { Check, CheckCircle2, Clock, Download, HelpCircle, Loader, Receipt, Truck, UploadCloud, X, XCircle, Copy, type LucideIcon } from "lucide-react";
 import { ReceiptPrinter, type ReceiptOrder } from "@/components/site/ReceiptPrinter";
+import { changeDelivery, deliveryGovernorateName, DeliveryNotes, DeliverySelect } from "@/components/site/DeliveryControls";
 
 type PastOrder = { id: string; date: string; total: number; items: string[]; status: string; token?: string };
 const HISTORY_KEY = "vice-order-history";
@@ -198,6 +199,12 @@ export function CartDrawer() {
 
   const update = (k: keyof Customer, v: string) => {
     const next = { ...form, [k]: v };
+    setForm(next);
+    saveCustomer(next);
+  };
+
+  const updateDelivery = (key: "company" | "governorate" | "area" | "branch", value: string) => {
+    const next = changeDelivery(form, key, value);
     setForm(next);
     saveCustomer(next);
   };
@@ -528,36 +535,33 @@ export function CartDrawer() {
               <section className="space-y-4 rounded-lg border border-border p-4">
                 <p className="nav-link">Delivery</p>
                 <Field label="Shipping company">
-                  <select className="field" value={form.company} onChange={(e) => { const n = { ...form, company: e.target.value, area: "", branch: "" }; setForm(n); saveCustomer(n); }}>
+                  <DeliverySelect label="Shipping company" value={form.company} onChange={(value) => updateDelivery("company", value)}>
                     {activeCompanies().map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-                  </select>
+                  </DeliverySelect>
                 </Field>
                 <Field label="Governorate" error={errors.governorate}>
-                  <select className="field" value={form.governorate} onChange={(e) => { const n = { ...form, governorate: e.target.value, area: "", branch: "" }; setForm(n); saveCustomer(n); }}>
-                    <option value="">Select…</option>
+                  <DeliverySelect label="Governorate" value={form.governorate} onChange={(value) => updateDelivery("governorate", value)}>
                     {GOVERNORATES.filter((g) => placeState(form.company, g) !== "hidden").map((g) => {
                       const off = placeState(form.company, g) === "off";
-                      return <option key={g} value={g} disabled={off} className={off ? "opacity-40" : ""}>{off ? `${g} — not available now` : g}</option>;
+                      return <option key={g} value={g} disabled={off} className={off ? "opacity-40" : ""}>{off ? `${deliveryGovernorateName(g)} — غير متوفر حالياً` : deliveryGovernorateName(g)}</option>;
                     })}
-                  </select>
+                  </DeliverySelect>
                 </Field>
                 {form.governorate && placeState(form.company, form.governorate) === "on" && areasFor(form.company, form.governorate).length > 1 && (
                   <Field label="City / area" error={errors.area}>
-                    <select className="field" dir="auto" value={form.area} onChange={(e) => { const n = { ...form, area: e.target.value, branch: "" }; setForm(n); saveCustomer(n); }}>
-                      <option value="">Select…</option>
+                    <DeliverySelect label="City / area" value={form.area} onChange={(value) => updateDelivery("area", value)}>
                       {areasFor(form.company, form.governorate).map((a) => {
                         const off = placeState(form.company, form.governorate, a) === "off";
                         return <option key={a} value={a} disabled={off} className={off ? "opacity-40" : ""}>{off ? `${a} — غير متوفر حالياً` : a}</option>;
                       })}
-                    </select>
+                    </DeliverySelect>
                   </Field>
                 )}
                 {form.governorate && areaOf(form) && (
-                  <Field label={`${companyName(form.company)} branch`} error={errors.branch}>
-                    <select className="field" dir="auto" value={form.branch} onChange={(e) => update("branch", e.target.value)}>
-                      <option value="">Select…</option>
+                  <Field label={`BRANCH (فرع ${companyName(form.company)})`} error={errors.branch}>
+                    <DeliverySelect label={`BRANCH (فرع ${companyName(form.company)})`} value={form.branch} onChange={(value) => updateDelivery("branch", value)}>
                       {branchesFor(form.company, form.governorate, areaOf(form)).map((b) => <option key={b}>{b}</option>)}
-                    </select>
+                    </DeliverySelect>
                   </Field>
                 )}
                 {form.branch === OTHER_BRANCH && (
@@ -565,7 +569,7 @@ export function CartDrawer() {
                     <textarea className="field min-h-16 py-3" dir="auto" placeholder="Branch name or any extra shipping details" value={form.shipDetails} onChange={(e) => update("shipDetails", e.target.value)} />
                   </Field>
                 )}
-                <Field label="Notes (optional)"><textarea className="field min-h-16 py-3" value={form.notes} onChange={(e) => update("notes", e.target.value)} /></Field>
+                <DeliveryNotes value={form.notes} onChange={(value) => update("notes", value)} />
               </section>
             </div>
           )}
